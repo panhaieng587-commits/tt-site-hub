@@ -264,6 +264,53 @@
     </div>
   </div>
 
+  <!-- Extra Material Modal (replaces window.prompt) -->
+  <div id="extraMatModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-hdr" style="font-size:13px;color:var(--navy);"><span>+ Extra (Non-BOQ) Material</span><button type="button" class="qbtn-sm" onclick="closeExtraMatModal()">×</button></div>
+      <div class="lbl">Material Name</div>
+      <input id="xmName" class="inp" placeholder="e.g. Binding Wire, Nails, Plywood..."/>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-primary btn-outline" style="margin-top:0;" onclick="closeExtraMatModal()">Cancel</button>
+        <button type="button" class="btn-primary btn-teal" style="margin-top:0;" onclick="saveExtraMatModal()">✓ Add Material</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Material Request Modal (replaces window.prompt) -->
+  <div id="reqModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-hdr" style="font-size:13px;color:var(--navy);"><span>+ Material Request (to Stock)</span><button type="button" class="qbtn-sm" onclick="closeReqModal()">×</button></div>
+      <div class="lbl">Material Name</div>
+      <input id="rqMat" class="inp" placeholder="e.g. Cement, Rebar D16, Sand..."/>
+      <div class="grid2" style="margin-top:6px;">
+        <div><div class="lbl">Quantity</div><input id="rqQty" type="number" step="0.1" class="inp" placeholder="100"/></div>
+        <div><div class="lbl">Unit</div><input id="rqUnit" class="inp" value="bags" placeholder="bags / tons / pcs / m3"/></div>
+      </div>
+      <div class="grid2" style="margin-top:6px;">
+        <div><div class="lbl">Supplier (optional)</div><input id="rqSup" class="inp" placeholder="Optional"/></div>
+        <div><div class="lbl">Needed By / Remark</div><input id="rqRem" class="inp" placeholder="Optional"/></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-primary btn-outline" style="margin-top:0;" onclick="closeReqModal()">Cancel</button>
+        <button type="button" class="btn-primary btn-teal" style="margin-top:0;" onclick="saveReqModal()">✓ Add Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manager Return Note Modal (replaces window.prompt) -->
+  <div id="returnModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-hdr" style="font-size:13px;color:var(--navy);"><span id="retTitle">Return Section</span><button type="button" class="qbtn-sm" onclick="closeReturnModal()">×</button></div>
+      <div class="lbl">Reason / Note for Site Engineer</div>
+      <textarea id="retNote" class="inp" rows="3" placeholder="Explain what needs to be fixed or updated..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-primary btn-outline" style="margin-top:0;" onclick="closeReturnModal()">Cancel</button>
+        <button id="btnRetSubmit" type="button" class="btn-primary btn-red" style="margin-top:0;" onclick="submitReturnModal()">↩ Send Return</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <div class="tabs">
@@ -431,25 +478,80 @@
       APP.tasks[ti].materialsUsed.push({ material: def, qty: '', isExtra: !def });
       renderTaskCards(); saveDraftLocal();
     }
+    let _xmTarget = null;
     function onMatSelect(ti, mi, val) {
       if (val === '__EXTRA__') {
-        const name = window.prompt('Enter extra (Non-BOQ) material name:');
-        if (!name) { renderTaskCards(); return; }
-        APP.tasks[ti].materialsUsed[mi] = { material: name.trim(), qty: '', isExtra: true };
-      } else {
-        APP.tasks[ti].materialsUsed[mi].material = val;
-        APP.tasks[ti].materialsUsed[mi].isExtra = false;
+        _xmTarget = { ti: ti, mi: mi };
+        document.getElementById('xmName').value = '';
+        document.getElementById('extraMatModal').classList.remove('hidden');
+        setTimeout(function () { document.getElementById('xmName').focus(); }, 60);
+        return;
       }
+      APP.tasks[ti].materialsUsed[mi].material = val;
+      APP.tasks[ti].materialsUsed[mi].isExtra = false;
       renderTaskCards(); saveDraftLocal();
     }
-    function addReqPrompt(ti) {
-      const mat = window.prompt('Material to request (to Stock):', 'Cement'); if (!mat) return;
-      const qty = Number(window.prompt('Quantity:', '100')); if (!qty || qty <= 0) return;
-      const unit = window.prompt('Unit (bags, tons, pcs, m3):', 'bags') || 'pcs';
-      const sup = window.prompt('Supplier (optional):', '') || '';
-      const rem = window.prompt('Remark / Needed by (optional):', '') || '';
-      APP.tasks[ti].requests.push({ material: mat.trim(), qty: qty, unit: unit.trim(), supplier: sup.trim(), remark: rem.trim() });
+    function closeExtraMatModal() {
+      document.getElementById('extraMatModal').classList.add('hidden');
+      _xmTarget = null;
+      renderTaskCards();
+    }
+    function saveExtraMatModal() {
+      if (!_xmTarget) return;
+      const name = (document.getElementById('xmName').value || '').trim();
+      if (!name) { showToast('Enter a material name.'); return; }
+      APP.tasks[_xmTarget.ti].materialsUsed[_xmTarget.mi] = { material: name, qty: '', isExtra: true };
+      document.getElementById('extraMatModal').classList.add('hidden');
+      _xmTarget = null;
       haptic('tap'); renderTaskCards(); saveDraftLocal();
+    }
+
+    let _rqTargetTi = null;
+    function addReqPrompt(ti) {
+      _rqTargetTi = ti;
+      document.getElementById('rqMat').value = '';
+      document.getElementById('rqQty').value = '';
+      document.getElementById('rqUnit').value = 'bags';
+      document.getElementById('rqSup').value = '';
+      document.getElementById('rqRem').value = '';
+      document.getElementById('reqModal').classList.remove('hidden');
+      setTimeout(function () { document.getElementById('rqMat').focus(); }, 60);
+    }
+    function closeReqModal() {
+      document.getElementById('reqModal').classList.add('hidden');
+      _rqTargetTi = null;
+    }
+    function saveReqModal() {
+      if (_rqTargetTi === null) return;
+      const mat = (document.getElementById('rqMat').value || '').trim();
+      const qty = Number(document.getElementById('rqQty').value);
+      const unit = (document.getElementById('rqUnit').value || '').trim() || 'pcs';
+      const sup = (document.getElementById('rqSup').value || '').trim();
+      const rem = (document.getElementById('rqRem').value || '').trim();
+      if (!mat) { showToast('Enter a material name.'); return; }
+      if (!qty || qty <= 0) { showToast('Enter a valid quantity > 0.'); return; }
+      APP.tasks[_rqTargetTi].requests.push({ material: mat, qty: qty, unit: unit, supplier: sup, remark: rem });
+      document.getElementById('reqModal').classList.add('hidden');
+      _rqTargetTi = null;
+      haptic('tap'); renderTaskCards(); saveDraftLocal();
+    }
+
+    function filterWorkerDropdown(ti, searchVal, posVal) {
+      const t = APP.tasks[ti]; if (!t) return;
+      if (searchVal !== null && searchVal !== undefined) t.workerSearch = searchVal;
+      if (posVal !== null && posVal !== undefined) t.workerPos = posVal;
+      const sel = document.getElementById('addW_' + ti); if (!sel) return;
+      const q = String(t.workerSearch || '').toLowerCase();
+      const pf = String(t.workerPos || '').toLowerCase();
+      const avail = APP.workers.filter(function (w) {
+        if (t.labor.some(function (l) { return l.id === w.id; })) return false;
+        if (pf && String(w.position || '').toLowerCase() !== pf) return false;
+        if (q && (w.name + ' ' + w.nickname + ' ' + w.phone + ' ' + w.position).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      sel.innerHTML = '<option value="">+ Pick worker to add (' + avail.length + ')...</option>' + avail.map(function (w) {
+        return '<option value="' + esc(w.id) + '">' + esc(w.name) + (w.nickname ? ' (' + esc(w.nickname) + ')' : '') + ' • ' + esc(w.position) + '</option>';
+      }).join('');
     }
     function addWorkerToTask(ti, wid) {
       if (!wid) return;
@@ -579,8 +681,8 @@
             '<div class="divider"></div>' +
             '<div class="sec-lbl"><span>4) Labor / Attendance</span><span>' + t.labor.length + ' worker(s)</span></div>' +
             '<div style="display:flex;gap:5px;margin-bottom:5px;">' +
-              '<input class="inp" style="flex:1;padding:5px 7px;font-size:11.5px;" placeholder="🔍 Filter name / nick / phone..." value="' + esc(t.workerSearch || '') + '" oninput="APP.tasks[' + ti + '].workerSearch=this.value;renderTaskCards();"/>' +
-              '<select class="inp" style="width:92px;padding:5px;font-size:11px;" onchange="APP.tasks[' + ti + '].workerPos=this.value;renderTaskCards();"><option value="">All Pos.</option>' + positions.map(function (p) { return '<option value="' + esc(p) + '"' + (t.workerPos === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select>' +
+              '<input class="inp" style="flex:1;padding:5px 7px;font-size:11.5px;" placeholder="🔍 Filter name / nick / phone..." value="' + esc(t.workerSearch || '') + '" oninput="filterWorkerDropdown(' + ti + ',this.value,null)"/>' +
+              '<select class="inp" style="width:92px;padding:5px;font-size:11px;" onchange="filterWorkerDropdown(' + ti + ',null,this.value)"><option value="">All Pos.</option>' + positions.map(function (p) { return '<option value="' + esc(p) + '"' + (t.workerPos === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select>' +
             '</div>' +
             '<div style="display:flex;gap:5px;margin-bottom:5px;">' +
               '<select id="addW_' + ti + '" class="inp" style="flex:1;padding:5px 7px;font-size:11.5px;"><option value="">+ Pick worker to add...</option>' + availWorkers.map(function (w) { return '<option value="' + esc(w.id) + '">' + esc(w.name) + (w.nickname ? ' (' + esc(w.nickname) + ')' : '') + ' • ' + esc(w.position) + '</option>'; }).join('') + '</select>' +
@@ -874,13 +976,32 @@
         if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.inbox) renderInboxView(r.inbox); }
       } catch (e) { showToast('⚠️ ' + e.message); }
     }
-    async function returnSec(section) {
-      const note = window.prompt('Return "' + section + '" for ' + APP.inboxSite + ' — reason / note:');
-      if (!note) return;
+    let _retSection = null;
+    function returnSec(section) {
+      _retSection = section;
+      document.getElementById('retTitle').textContent = 'Return "' + section + '" — ' + APP.inboxSite;
+      document.getElementById('retNote').value = '';
+      document.getElementById('returnModal').classList.remove('hidden');
+      setTimeout(function () { document.getElementById('retNote').focus(); }, 60);
+    }
+    function closeReturnModal() {
+      document.getElementById('returnModal').classList.add('hidden');
+      _retSection = null;
+    }
+    async function submitReturnModal() {
+      if (!_retSection) return;
+      const note = (document.getElementById('retNote').value || '').trim();
+      if (!note) { showToast('Please enter a reason / note.'); return; }
+      const btn = document.getElementById('btnRetSubmit'); btn.disabled = true; btn.textContent = 'Sending...';
       try {
-        const r = await apiPost({ api: 'return_section', uid: UID, actor: UNAME, site: APP.inboxSite, date: APP.date, section: section, note: note });
-        if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.inbox) renderInboxView(r.inbox); }
+        const r = await apiPost({ api: 'return_section', uid: UID, actor: UNAME, site: APP.inboxSite, date: APP.date, section: _retSection, note: note });
+        if (r && r.ok) {
+          haptic('ok'); showToast(r.message);
+          closeReturnModal();
+          if (r.inbox) renderInboxView(r.inbox);
+        }
       } catch (e) { showToast('⚠️ ' + e.message); }
+      finally { btn.disabled = false; btn.textContent = '↩ Send Return'; }
     }
 
     async function loadHqBrief() {

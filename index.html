@@ -108,6 +108,18 @@
     .tab { flex:1; border:0; background:transparent; padding:7px 2px 9px; font-size:10.5px; font-weight:700; color:var(--muted); cursor:pointer; }
     .tab.active { color:var(--teal); border-top:2.5px solid var(--teal); background:#f8fafc; }
     .tab span { display:block; font-size:15px; margin-bottom:2px; }
+    .boq-pick-btn { flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 9px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; text-align:left; cursor:pointer; font-size:12px; color:var(--navy); }
+    .boq-pick-btn:active { background:#f0fdfa; border-color:var(--teal); }
+    .boq-pick-txt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+    .bp-zones { display:flex; gap:5px; overflow-x:auto; padding:2px 0 6px; margin-bottom:6px; -webkit-overflow-scrolling:touch; }
+    .bp-zones::-webkit-scrollbar { display:none; }
+    .bp-list { max-height:56vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:2px; }
+    .bp-item { border:1px solid #e2e8f0; border-radius:10px; padding:9px 10px; background:#fff; cursor:pointer; transition:border-color .15s; }
+    .bp-item:active { background:#f0fdfa; border-color:var(--teal); }
+    .bp-item.cur { border:1.5px solid var(--teal); background:#f0fdfa; }
+    .bp-item.done { opacity:.62; background:#f8fafc; }
+    .bp-bar { height:4px; border-radius:4px; background:#e2e8f0; overflow:hidden; margin-top:5px; }
+    .bp-bar > div { height:100%; background:var(--teal); border-radius:4px; }
     .hidden { display:none !important; }
   </style>
 </head>
@@ -129,6 +141,7 @@
   <div class="wrap">
     <!-- ==================== TAB 1: ENGINEERING (TASK-BY-TASK) ==================== -->
     <div id="pane-eng" class="pane">
+      <div id="engReportBanner"></div>
       <div class="card" style="padding:9px 11px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span style="font-size:11px;font-weight:700;color:var(--teal);">WEATHER &amp; QUICK TOOLS</span>
@@ -311,6 +324,25 @@
     </div>
   </div>
 
+  <!-- Searchable BOQ Task Picker Modal -->
+  <div id="boqPickerModal" class="modal-bg hidden" onclick="if(event.target===this)closeBoqPicker()">
+    <div class="modal" style="max-height:88vh;display:flex;flex-direction:column;">
+      <div class="card-hdr" style="font-size:13px;color:var(--navy);margin-bottom:6px;">
+        <span>📋 Select BOQ Task</span>
+        <button type="button" class="qbtn-sm" onclick="closeBoqPicker()">×</button>
+      </div>
+      <input id="bpSearch" class="inp" placeholder="🔍 Search BOQ ID, zone, or keyword (e.g. rebar, tile, 1F)..." oninput="renderBoqPickerList()" style="margin-bottom:6px;"/>
+      <div id="bpZones" class="bp-zones"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:var(--muted);">
+        <span id="bpCount">0 tasks</span>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;color:var(--navy);">
+          <input id="bpHideDone" type="checkbox" checked onchange="renderBoqPickerList()"/> Hide 100% Done
+        </label>
+      </div>
+      <div id="bpList" class="bp-list"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <div class="tabs">
@@ -363,6 +395,7 @@
         APP.sites = d.sites || []; APP.allSiteCodes = d.allSiteCodes || APP.sites.map(function (s) { return s.code; });
         APP.boqItems = d.boqItems || []; APP.workers = d.workers || [];
         APP.stock = d.stock || []; APP.pendingRequests = d.pendingRequests || []; APP.openTickets = d.openTickets || [];
+        APP.todayTasks = d.todayTasks || []; APP.reportAlert = d.reportAlert || null;
         APP.lockedSite = (d.user && d.user.lockedSite) || '';
         APP.isManager = Boolean(d.user && d.user.isManager);
         APP.isSiteMgr = Boolean(d.user && d.user.isSiteMgr);
@@ -383,7 +416,7 @@
         document.getElementById('tab-inbox').classList.toggle('hidden', !APP.isManager);
         document.getElementById('inboxModeToggle').classList.toggle('hidden', !APP.isHq);
 
-        initTaskCards(); renderStockAll(); renderTicketsAll(); renderSinglePhotoStrips();
+        renderEngBanner(); initTaskCards(); renderStockAll(); renderTicketsAll(); renderSinglePhotoStrips();
 
         if (!APP.booted) {
           APP.booted = true;
@@ -431,7 +464,72 @@
       const mats = (b && b.materials && b.materials.length) ? [{ material: b.materials[0].material, qty: b.materials[0].usedToday || '', isExtra: false }] : [];
       return { boqId: pick, open: true, todayQty: (b && b.todayDone > 0) ? b.todayDone : '', qcStatus: (b && b.qcStatus) || 'Pending', materialsUsed: mats, requests: [], labor: [], issuesArr: [], issuesNote: '', note: '', photos: [], workerSearch: '', workerPos: '' };
     }
+    function isReturnedStatus(st) {
+      return /reject|return|redo/i.test(String(st || ''));
+    }
+    function renderEngBanner() {
+      const box = document.getElementById('engReportBanner');
+      if (!box) return;
+      const al = APP.reportAlert;
+      if (!al || !al.status) { box.innerHTML = ''; return; }
+      if (isReturnedStatus(al.status)) {
+        box.innerHTML =
+          '<div class="card" style="border:1.5px solid #fca5a5;background:#fef2f2;padding:10px 12px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+              '<strong style="color:#b91c1c;font-size:12.5px;">↩ RETURNED FOR REDO</strong>' +
+              '<span class="pill pill-red">Action Required</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#7f1d1d;">' +
+              (al.approvedBy ? '<strong>By:</strong> ' + esc(al.approvedBy) + '<br/>' : '') +
+              '<strong>Manager Note:</strong> ' + esc(al.returnNote || 'Please review, fix the task(s) below, and re-submit.') +
+            '</div>' +
+          '</div>';
+      } else {
+        const isDone = /approved/i.test(al.status);
+        box.innerHTML =
+          '<div class="card" style="border:1px solid ' + (isDone ? '#86efac' : '#99f6e4') + ';background:' + (isDone ? '#f0fdf4' : '#f0fdfa') + ';padding:8px 11px;display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:11.5px;font-weight:700;color:' + (isDone ? '#15803d' : '#0f766e') + ';">' + (isDone ? '✓ Report Approved Today' : '✓ Report Sent Today') + ' (' + (APP.todayTasks || []).length + ' task' + ((APP.todayTasks || []).length === 1 ? '' : 's') + ')</span>' +
+            '<span class="pill ' + (isDone ? 'pill-green' : 'pill-teal') + '">' + esc(al.status) + '</span>' +
+          '</div>';
+      }
+    }
+    function serverTasksToEditable(list, expandAll) {
+      const chipSet = ['Rain', 'Waiting Concrete', 'Waiting Rebar', 'Truck Late'];
+      return (list || []).map(function (st) {
+        const rawIss = String(st.issues || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        const issArr = rawIss.filter(function (x) { return chipSet.indexOf(x) !== -1; });
+        const issNote = rawIss.filter(function (x) { return chipSet.indexOf(x) === -1; }).join(', ');
+        return {
+          boqId: st.boqId,
+          open: Boolean(expandAll),
+          sent: true,
+          todayQty: st.todayDone !== undefined && st.todayDone !== null ? st.todayDone : '',
+          qcStatus: st.qcStatus || 'Pending',
+          materialsUsed: (st.materialsUsed || []).map(function (m) { return { material: m.material, qty: m.qty, isExtra: Boolean(m.isExtra) }; }),
+          requests: (st.requests || []).map(function (rq) { return { prId: rq.prId || '', material: rq.material, qty: rq.qty, unit: rq.unit || 'pcs', supplier: rq.supplier || '', remark: '' }; }),
+          labor: (st.labor || []).map(function (l) { return { id: l.id, workUnit: Number(l.workUnit) || 0, otHours: Number(l.otHours) || 0, borrowUsd: Number(l.borrowUsd) || 0 }; }),
+          issuesArr: issArr,
+          issuesNote: issNote,
+          note: st.notes || '',
+          photos: [],
+          savedPhotoCount: (st.photos || []).length,
+          workerSearch: '',
+          workerPos: '',
+        };
+      });
+    }
     function initTaskCards() {
+      const returned = APP.reportAlert && isReturnedStatus(APP.reportAlert.status);
+      if (APP.reportAlert && APP.reportAlert.weather) {
+        document.getElementById('weatherInput').value = APP.reportAlert.weather;
+      }
+      // If Manager clicked Redo / Return, ALWAYS load today's server tasks expanded so Engineer sees them immediately!
+      if (returned && Array.isArray(APP.todayTasks) && APP.todayTasks.length) {
+        APP.tasks = serverTasksToEditable(APP.todayTasks, true);
+        renderTaskCards();
+        return;
+      }
+      // Otherwise check unsaved local draft first
       try {
         const raw = localStorage.getItem(draftKey());
         if (raw) {
@@ -440,6 +538,12 @@
           if (Array.isArray(d.tasks) && d.tasks.length) { APP.tasks = d.tasks; renderTaskCards(); return; }
         }
       } catch (e) {}
+      // If today already has sent tasks on server, show them (collapsed with ✓ Sent badge) so Engineer sees all tasks in today's combined report!
+      if (Array.isArray(APP.todayTasks) && APP.todayTasks.length) {
+        APP.tasks = serverTasksToEditable(APP.todayTasks, false);
+        renderTaskCards();
+        return;
+      }
       APP.tasks = APP.boqItems.length ? [makeBlankTask(APP.boqItems[0].id)] : [];
       renderTaskCards();
     }
@@ -447,7 +551,100 @@
       haptic('tap');
       APP.tasks.forEach(function (t) { t.open = false; });
       APP.tasks.push(makeBlankTask(''));
+      const newIdx = APP.tasks.length - 1;
       renderTaskCards(); saveDraftLocal();
+      openBoqPicker(newIdx);
+    }
+
+    let _bpTargetTi = null, _bpZone = 'ALL';
+    function openBoqPicker(ti) {
+      _bpTargetTi = ti;
+      _bpZone = 'ALL';
+      const inp = document.getElementById('bpSearch');
+      if (inp) inp.value = '';
+      renderBoqPickerZones();
+      renderBoqPickerList();
+      document.getElementById('boqPickerModal').classList.remove('hidden');
+      setTimeout(function () { if (inp) inp.focus(); }, 60);
+    }
+    function closeBoqPicker() {
+      document.getElementById('boqPickerModal').classList.add('hidden');
+      _bpTargetTi = null;
+    }
+    function setBoqPickerZone(z) {
+      haptic('tap');
+      _bpZone = z;
+      renderBoqPickerZones();
+      renderBoqPickerList();
+    }
+    function renderBoqPickerZones() {
+      const box = document.getElementById('bpZones'); if (!box) return;
+      const zones = ['ALL'];
+      (APP.boqItems || []).forEach(function (b) {
+        const z = String(b.zone || '').trim();
+        if (z && zones.indexOf(z) === -1) zones.push(z);
+      });
+      box.innerHTML = zones.map(function (z) {
+        const on = _bpZone === z ? ' on' : '';
+        const lbl = z === 'ALL' ? 'All Zones' : z;
+        return '<button type="button" class="chip' + on + '" style="white-space:nowrap;flex-shrink:0;" data-z="' + esc(z) + '" onclick="setBoqPickerZone(this.getAttribute(\'data-z\'))">' + esc(lbl) + '</button>';
+      }).join('');
+    }
+    function renderBoqPickerList() {
+      const box = document.getElementById('bpList');
+      const cntEl = document.getElementById('bpCount');
+      if (!box) return;
+      const q = String((document.getElementById('bpSearch') || {}).value || '').trim().toLowerCase();
+      const hideDone = Boolean((document.getElementById('bpHideDone') || {}).checked);
+      const curId = (_bpTargetTi !== null && APP.tasks[_bpTargetTi]) ? APP.tasks[_bpTargetTi].boqId : '';
+      const usedOther = {};
+      APP.tasks.forEach(function (t, idx) { if (idx !== _bpTargetTi && t.boqId) usedOther[t.boqId] = true; });
+
+      const filtered = (APP.boqItems || []).filter(function (b) {
+        if (_bpZone !== 'ALL' && String(b.zone || '').trim() !== _bpZone) return false;
+        if (hideDone && Number(b.pct) >= 100 && b.id !== curId) return false;
+        if (q) {
+          const hay = (b.id + ' ' + b.zone + ' ' + b.desc + ' ' + b.team + ' ' + b.type).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      if (cntEl) cntEl.textContent = filtered.length + ' of ' + (APP.boqItems || []).length + ' BOQ tasks';
+      if (!filtered.length) {
+        box.innerHTML = '<div style="text-align:center;padding:18px 8px;color:var(--muted);font-size:12px;">No matching BOQ tasks. Try clearing search or unchecking "Hide 100% Done".</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(function (b) {
+        const pct = Math.min(100, Math.round(Number(b.pct) || 0));
+        const isCur = b.id === curId;
+        const isDone = pct >= 100;
+        const isUsed = Boolean(usedOther[b.id]);
+        const cls = 'bp-item' + (isCur ? ' cur' : '') + (isDone ? ' done' : '');
+        const pctPill = isDone ? '<span class="pill pill-green">✓ 100%</span>' : (b.overBoq ? '<span class="pill pill-red">⚠ ' + pct + '%</span>' : '<span class="pill pill-teal">' + pct + '%</span>');
+        return '<div class="' + cls + '" data-id="' + esc(b.id) + '" onclick="pickBoqTask(this.getAttribute(\'data-id\'))">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">' +
+            '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+              '<span style="font-size:11px;font-weight:800;color:var(--teal);background:#ccfbf1;padding:1px 6px;border-radius:6px;">' + esc(b.id) + '</span>' +
+              '<span style="font-size:10.5px;color:var(--muted);font-weight:600;">' + esc(b.zone || '') + '</span>' +
+              (isUsed ? '<span class="pill pill-amber" style="font-size:9.5px;padding:1px 5px;">In Today</span>' : '') +
+              (isCur ? '<span class="pill pill-teal" style="font-size:9.5px;padding:1px 5px;">Selected</span>' : '') +
+            '</div>' +
+            pctPill +
+          '</div>' +
+          '<div style="font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.3;">' + esc(b.desc) + '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px;">' +
+            '<span>BOQ: ' + b.totalQty + ' ' + esc(b.unit) + '</span>' +
+            '<span>Rem: <strong style="color:var(--navy);">' + b.remaining + ' ' + esc(b.unit) + '</strong></span>' +
+          '</div>' +
+          '<div class="bp-bar"><div style="width:' + pct + '%;' + (b.overBoq ? 'background:var(--red);' : '') + '"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+    function pickBoqTask(boqId) {
+      if (_bpTargetTi === null) return;
+      haptic('tap');
+      changeTaskBoq(_bpTargetTi, boqId);
+      closeBoqPicker();
     }
     function removeTaskCard(ti) { haptic('tap'); APP.tasks.splice(ti, 1); renderTaskCards(); saveDraftLocal(); }
     function toggleTaskOpen(ti) { haptic('tap'); APP.tasks[ti].open = !APP.tasks[ti].open; renderTaskCards(); }
@@ -607,9 +804,14 @@
         const pct = b.totalQty > 0 ? Math.min(100, Math.round((done / b.totalQty) * 1000) / 10) : 0;
         const over = b.totalQty > 0 && done > b.totalQty;
 
+        const sentPill = t.sent
+          ? (APP.reportAlert && isReturnedStatus(APP.reportAlert.status)
+              ? ' <span class="pill pill-red" style="font-size:9.5px;padding:1px 6px;">↩ Redo</span>'
+              : ' <span class="pill pill-green" style="font-size:9.5px;padding:1px 6px;">✓ Sent</span>')
+          : '';
         if (!t.open) {
           return '<div class="tcard"><div class="tcard-hdr" onclick="toggleTaskOpen(' + ti + ')">' +
-            '<div><strong style="color:var(--teal);">TASK ' + (ti + 1) + '</strong> • ' + esc(b.id) + ' ' + esc(b.desc) + '</div>' +
+            '<div><strong style="color:var(--teal);">TASK ' + (ti + 1) + '</strong>' + sentPill + ' • ' + esc(b.id) + ' ' + esc(b.desc) + '</div>' +
             '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);">' + (qty || 0) + ' ' + esc(b.unit) + ' • ' + t.labor.length + ' crew ▾ ' +
             '<button type="button" style="border:0;background:transparent;color:var(--red);font-size:15px;font-weight:700;cursor:pointer;" onclick="event.stopPropagation();removeTaskCard(' + ti + ')">×</button></div></div></div>';
         }
@@ -661,8 +863,8 @@
 
         return '<div class="tcard">' +
           '<div class="tcard-hdr" onclick="toggleTaskOpen(' + ti + ')">' +
-            '<strong style="color:var(--teal);white-space:nowrap;">TASK ' + (ti + 1) + '</strong>' +
-            '<select class="inp" style="flex:1;padding:5px 7px;font-size:12px;font-weight:700;" onclick="event.stopPropagation()" onchange="changeTaskBoq(' + ti + ',this.value)">' + boqOpts + '</select>' +
+            '<strong style="color:var(--teal);white-space:nowrap;">TASK ' + (ti + 1) + '</strong>' + sentPill +
+            '<button type="button" class="boq-pick-btn" onclick="event.stopPropagation();openBoqPicker(' + ti + ')"><span class="boq-pick-txt">' + esc(b.id ? (b.id + ' • ' + b.desc) : 'Tap to select BOQ task...') + '</span><span style="color:var(--teal);font-weight:700;flex-shrink:0;">▾</span></button>' +
             '<button type="button" style="border:0;background:transparent;color:var(--red);font-size:17px;font-weight:700;cursor:pointer;" onclick="event.stopPropagation();removeTaskCard(' + ti + ')">×</button>' +
           '</div>' +
           '<div class="tcard-body">' +
@@ -690,7 +892,7 @@
             '</div>' +
             '<div class="tbl-wrap"><table class="xl" style="min-width:470px;"><thead><tr><th class="c">Photo</th><th>Name / Nick</th><th>Phone</th><th class="c">Work</th><th class="c">OT</th><th class="c">Borrow</th><th class="c">×</th></tr></thead><tbody>' + laborRows + '</tbody></table></div>' +
             '<div class="divider"></div>' +
-            '<div class="sec-lbl"><span>5) Issues &amp; Photos</span></div>' +
+            '<div class="sec-lbl"><span>5) Issues &amp; Photos</span>' + (t.savedPhotoCount ? '<span style="color:var(--green);font-size:10.5px;">✓ ' + t.savedPhotoCount + ' photo(s) already saved</span>' : '') + '</div>' +
             '<div class="chips" style="margin-bottom:5px;">' + issueChips + '</div>' +
             '<input class="inp" style="padding:6px 8px;font-size:12px;" placeholder="Other note / delay..." value="' + esc(t.issuesNote || '') + '" oninput="APP.tasks[' + ti + '].issuesNote=this.value;saveDraftLocal();"/>' +
             '<div class="pstrip">' + photoBoxes + '</div>' +
@@ -738,12 +940,19 @@
             note: t.note, photos: t.photos,
           };
         });
-        const r = await apiPost({ api: 'submit_tasks_bundle', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, weather: document.getElementById('weatherInput').value, sendPdf: true, tasks: payloadTasks });
+        const r = await apiPost({ api: 'submit_tasks_bundle', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, weather: document.getElementById('weatherInput').value, sendPdf: true, syncRemoved: true, tasks: payloadTasks });
         if (r && r.ok) {
           haptic('ok'); closeConfirmModal(); showToast(r.message, 4000);
           try { localStorage.removeItem(draftKey()); } catch (e) {}
           if (r.boqItems) APP.boqItems = r.boqItems;
           if (r.pendingRequests) { APP.pendingRequests = r.pendingRequests; renderStockAll(); }
+          if (r.reportAlert !== undefined) APP.reportAlert = r.reportAlert;
+          if (Array.isArray(r.todayTasks)) {
+            APP.todayTasks = r.todayTasks;
+            APP.tasks = serverTasksToEditable(r.todayTasks, false);
+          }
+          renderEngBanner();
+          renderTaskCards();
         } else showToast('⚠️ ' + ((r && r.message) || 'Submit error'));
       } catch (e) { showToast('⚠️ ' + e.message); }
       btn.disabled = false; btn.textContent = '✓ Confirm & Send PDF';

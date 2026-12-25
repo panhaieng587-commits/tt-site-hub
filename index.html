@@ -3,123 +3,91 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>TT Site Hub — Telegram Mini App</title>
+  <title>TT Site Hub v7 — BOQ-First OS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #cbd5e1;
-      --soft: #f8fafc;
-      --card: #ffffff;
-      --teal: #0f766e;
-      --amber: #d97706;
-      --red: #dc2626;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: var(--soft);
-      color: var(--ink);
-      font-family: "Inter", "Battambang", -apple-system, sans-serif;
-      padding-bottom: 84px;
-    }
-    .hdr {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--card);
-      border-bottom: 2px solid var(--ink);
-      padding: 10px 14px;
-    }
-    .hdr-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { font-size: 15px; font-weight: 700; color: var(--ink); }
-    .sub { font-size: 11px; color: var(--teal); font-weight: 600; margin-top: 1px; }
-    .site-sel {
-      border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
-      font-size: 12px; font-weight: 700; background: var(--soft); color: var(--ink);
-    }
-    .lock-pill {
-      background: #ecfdf5; border: 1px solid #99f6e4; color: var(--teal);
-      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700;
-    }
-    .wrap { padding: 10px 14px; }
-    .pane { display: none; }
-    .pane.active { display: block; }
-    .bar { display: flex; gap: 6px; margin-bottom: 10px; }
-    .qbtn {
-      flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-      padding: 8px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
-    .qbtn:active { background: #e2e8f0; }
-    .stats {
-      font-size: 12px; font-weight: 600; color: #334155;
-      background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-      padding: 8px 10px; margin-bottom: 10px;
-    }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px;
-    }
-    .wname { font-weight: 700; font-size: 13.5px; }
-    .wmeta { font-size: 11px; color: var(--muted); margin-bottom: 7px; }
-    .ctrl { display: flex; gap: 6px; align-items: center; }
-    .seg { flex: 1; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-    .seg button {
-      flex: 1; border: 0; background: var(--soft); padding: 8px 4px;
-      font-size: 12px; font-weight: 700; color: #475569; cursor: pointer;
-    }
-    .seg button.on-full { background: var(--teal); color: #fff; }
-    .seg button.on-half { background: var(--amber); color: #fff; }
-    .seg button.on-abs { background: var(--red); color: #fff; }
-    .otbox {
-      display: flex; align-items: center; border: 1px solid var(--line);
-      border-radius: 8px; overflow: hidden; background: var(--card);
-    }
-    .otbox button {
-      border: 0; background: #f1f5f9; width: 28px; height: 32px;
-      font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer;
-    }
-    .otbox span { min-width: 34px; text-align: center; font-size: 12px; font-weight: 700; }
-    label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin: 8px 0 4px; }
-    input.inp, select.inp, textarea.inp {
-      width: 100%; border: 1px solid var(--line); border-radius: 8px;
-      padding: 9px 10px; font-size: 13px; font-family: inherit; background: var(--card); color: var(--ink);
-    }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-primary {
-      width: 100%; border: 0; background: var(--ink); color: #fff;
-      padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700;
-      cursor: pointer; margin-top: 10px;
-    }
-    .btn-primary:disabled { opacity: 0.6; }
-    .btn-danger { background: var(--red); }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-    .b-ok { background: #ecfdf5; color: var(--teal); }
-    .b-low { background: #fef2f2; color: var(--red); }
-    .preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 8px; margin-top: 6px; display: none; border: 1px solid var(--line); }
-    .toast {
-      position: fixed; left: 14px; right: 14px; bottom: 72px; z-index: 30;
-      background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 10px;
-      font-size: 12.5px; font-weight: 600; text-align: center; display: none;
-    }
-    .tabs {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-      display: flex; background: var(--card); border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .tab {
-      flex: 1; border: 0; background: transparent; padding: 8px 4px 10px;
-      font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer;
-    }
-    .tab.active { color: var(--teal); border-top: 2px solid var(--teal); }
-    .tab span { display: block; font-size: 16px; margin-bottom: 2px; }
+    :root { --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; --soft:#f8fafc; --card:#ffffff; --teal:#0f766e; --amber:#d97706; --red:#dc2626; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--soft); color:var(--ink); font-family:"Inter","Battambang",-apple-system,sans-serif; padding-bottom:84px; }
+    .hdr { position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1.5px solid var(--ink); padding:10px 14px; }
+    .hdr-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .brand { font-size:15px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:6px; }
+    .sub { font-size:11px; color:var(--teal); font-weight:600; margin-top:2px; }
+    .pill { display:inline-flex; align-items:center; gap:4px; border-radius:99px; padding:4px 8px; font-size:11px; font-weight:700; border:1px solid var(--line); background:var(--soft); color:var(--ink); }
+    .pill-teal { background:#ecfdf5; border-color:#99f6e4; color:var(--teal); }
+    .pill-dark { background:var(--ink); border-color:var(--ink); color:#fff; }
+    .pill-amber { background:#fffbeb; border-color:#fde68a; color:#b45309; }
+    .pill-red { background:#fef2f2; border-color:#fecaca; color:var(--red); }
+    .site-sel { border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:12px; font-weight:700; background:var(--soft); color:var(--ink); }
+    .wrap { padding:10px 14px; }
+    .pane { display:none; }
+    .pane.active { display:block; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:9px; }
+    .card-hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin-bottom:7px; font-size:11px; font-weight:700; color:#475569; letter-spacing:0.4px; text-transform:uppercase; }
+    .bar { display:flex; gap:6px; margin-bottom:9px; }
+    .qbtn { flex:1; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 6px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .qbtn:active { background:#e2e8f0; }
+    .qbtn-sm { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:4px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer; }
+    .stats { font-size:12px; font-weight:600; color:#334155; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:9px; }
+    .steps { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 10px; margin-bottom:9px; font-size:11.5px; font-weight:600; color:var(--muted); }
+    .steps .done { color:var(--teal); font-weight:700; }
+    .steps .cur { color:var(--ink); font-weight:700; }
+    .wname { font-weight:700; font-size:13.5px; }
+    .wmeta { font-size:11px; color:var(--muted); margin-bottom:6px; }
+    .ctrl { display:flex; gap:6px; align-items:center; }
+    .seg { flex:1; display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    .seg button { flex:1; border:0; background:var(--soft); padding:8px 4px; font-size:12px; font-weight:700; color:#475569; cursor:pointer; }
+    .seg button.on-full { background:var(--teal); color:#fff; }
+    .seg button.on-half { background:var(--amber); color:#fff; }
+    .seg button.on-abs { background:var(--red); color:#fff; }
+    .seg button.on-dark { background:var(--ink); color:#fff; }
+    .otbox { display:flex; align-items:center; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card); }
+    .otbox button { border:0; background:#f1f5f9; width:28px; height:32px; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer; }
+    .otbox span { min-width:34px; text-align:center; font-size:12px; font-weight:700; }
+    label.lbl { display:block; font-size:11px; font-weight:700; color:#475569; margin:8px 0 3px; text-transform:uppercase; letter-spacing:0.3px; }
+    input.inp, select.inp, textarea.inp { width:100%; border:1px solid var(--line); border-radius:8px; padding:8.5px 10px; font-size:13px; font-family:inherit; background:var(--card); color:var(--ink); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+    .chip { border:1px solid var(--line); background:var(--soft); color:#334155; border-radius:8px; padding:6px 9px; font-size:11.5px; font-weight:600; cursor:pointer; }
+    .chip.on { background:#fffbeb; border-color:#f59e0b; color:#92400e; }
+    .pstrip { display:flex; gap:7px; flex-wrap:wrap; margin-top:6px; }
+    .pbox { position:relative; width:72px; height:72px; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+    .pbox img { width:100%; height:100%; object-fit:cover; display:block; }
+    .pbox .rm { position:absolute; top:2px; right:2px; width:19px; height:19px; border-radius:99px; border:0; background:rgba(15,23,42,0.8); color:#fff; font-size:12px; font-weight:700; cursor:pointer; line-height:19px; padding:0; }
+    .padd { width:72px; height:72px; border:1.5px dashed var(--line); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; background:var(--soft); }
+    .notice { border:1px solid #fde68a; background:#fffbeb; color:#92400e; border-radius:8px; padding:7px 9px; font-size:11.5px; font-weight:600; margin-top:8px; }
+    .notice-red { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
+    .btn-row { display:flex; gap:8px; margin-top:10px; }
+    .btn-primary { width:100%; border:0; background:var(--ink); color:#fff; padding:12px; border-radius:10px; font-size:13.5px; font-weight:700; cursor:pointer; margin-top:9px; }
+    .btn-teal { background:var(--teal); }
+    .btn-danger { background:var(--red); }
+    .btn-outline { border:1px solid var(--line); background:var(--card); color:var(--ink); }
+    .btn-primary:disabled { opacity:0.6; }
+    .list-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #e2e8f0; font-size:12.5px; }
+    .list-row:last-child { border-bottom:0; padding-bottom:0; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:99px; margin-right:6px; }
+    .d-green { background:#10b981; } .d-amber { background:#f59e0b; } .d-red { background:#ef4444; }
+    .kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .kpi { border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; background:var(--soft); }
+    .kpi .k { font-size:11px; color:var(--muted); font-weight:600; }
+    .kpi .v { font-size:17px; font-weight:700; color:var(--ink); margin-top:2px; }
+    .site-pills { display:flex; gap:6px; overflow-x:auto; margin-bottom:9px; padding-bottom:2px; }
+    .sp { white-space:nowrap; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+    .sp.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+    .toast { position:fixed; left:14px; right:14px; bottom:72px; z-index:30; background:var(--ink); color:#fff; padding:10px 12px; border-radius:10px; font-size:12.5px; font-weight:600; text-align:center; display:none; }
+    .tabs { position:fixed; left:0; right:0; bottom:0; z-index:25; display:flex; background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px); }
+    .tab { flex:1; border:0; background:transparent; padding:7px 2px 9px; font-size:10.5px; font-weight:700; color:var(--muted); cursor:pointer; }
+    .tab.active { color:var(--teal); border-top:2px solid var(--teal); }
+    .tab span { display:block; font-size:15px; margin-bottom:2px; }
+    .hidden { display:none !important; }
   </style>
 </head>
 <body>
   <div class="hdr">
     <div class="hdr-row">
       <div>
-        <div id="companyTitle" class="brand">🏗️ TT Site Hub</div>
+        <div class="brand"><span id="companyTitle">TT Site Hub</span> <span id="gpsPill" class="pill pill-teal hidden">GPS On-Site ✓</span></div>
         <div id="userSub" class="sub">Loading site data...</div>
       </div>
       <div id="siteControl"></div>
@@ -127,89 +95,141 @@
   </div>
 
   <div class="wrap">
-    <!-- TAB 1: ATTENDANCE & OT -->
-    <div id="pane-att" class="pane active">
+    <!-- TAB 1: FOREMAN ATTENDANCE & OT -->
+    <div id="pane-att" class="pane">
       <div id="attStats" class="stats">Loading workers...</div>
       <div class="bar">
-        <button class="qbtn" onclick="setAllFull()">✅ All Full (1.0)</button>
-        <button class="qbtn" onclick="addOtAll()">⏱ +1h OT Present</button>
-        <button class="qbtn" onclick="clearOtAll()">↺ Reset OT</button>
+        <button class="qbtn" onclick="repeatYesterday()">↻ Repeat Yesterday</button>
+        <button class="qbtn" onclick="setAllFull()">✓ All Full (1.0)</button>
+        <button class="qbtn" onclick="addOtAll()">+1h OT All</button>
       </div>
       <div id="workerList"></div>
-      <button id="btnSaveAtt" class="btn-primary" onclick="saveAttendance()">💾 Save All Attendance</button>
+      <button id="btnSaveAtt" class="btn-primary btn-teal" onclick="saveAttendance()">Save All Attendance</button>
     </div>
 
-    <!-- TAB 2: SITE ENGINEERING & BOQ -->
+    <!-- TAB 2: SITE ENGINEER ENGINEERING & BOQ -->
     <div id="pane-eng" class="pane">
+      <div id="stepStrip" class="steps">
+        <span id="stAtt">○ Attendance</span><span>—</span><span id="stWork" class="cur">● Work/BOQ</span><span>—</span><span id="stPhoto">○ Photos</span>
+      </div>
+      <div class="hdr-row" style="margin-bottom:8px;">
+        <button class="qbtn-sm" onclick="loadSavedEngDraft(true)">↻ Repeat Last Draft</button>
+        <span id="autoSaveLabel" style="font-size:11px;font-weight:600;color:var(--teal);">● Auto-save ready</span>
+      </div>
       <div class="card">
-        <label class="lbl">Team / ក្រុមការងារ</label>
-        <select id="engTeam" class="inp">
+        <div class="card-hdr"><span>Engineering &amp; BOQ</span><span id="engSiteTag">Site</span></div>
+        <label class="lbl">BOQ Task (Follows Master BOQ)</label>
+        <select id="engBoq" class="inp" onchange="onSelectBoq()"></select>
+        <div id="boqMetaBox" class="notice hidden" style="background:#f8fafc;border-color:#cbd5e1;color:#0f172a;"></div>
+        <div class="grid2">
+          <div><label class="lbl">Today Done Qty</label><input id="engTodayQty" type="number" step="0.1" class="inp" placeholder="e.g. 12" oninput="updateBoqLiveMath()" /></div>
+          <div><label class="lbl">QC Hold-Point</label>
+            <select id="engQc" class="inp"><option>Pending</option><option>Pass</option><option>Fail</option></select>
+          </div>
+        </div>
+        <div id="boqMatBox"></div>
+        <label class="lbl">Team</label>
+        <select id="engTeam" class="inp" onchange="saveEngDraftLocal()">
           <option>Concrete</option><option>Rebar</option><option>Masonry</option>
-          <option>MEP</option><option>Structure</option><option>QA/QC</option><option>General</option>
+          <option>MEP</option><option>Structure</option><option>Finishing</option><option>QA/QC</option><option>General</option>
         </select>
-        <label class="lbl">Work Area / BOQ Item</label>
-        <input id="engArea" class="inp" placeholder="e.g. Block B — Floor 2 Columns" />
-        <label class="lbl">Progress Details / របាយការណ៍ការងារ</label>
-        <textarea id="engNote" class="inp" rows="3" placeholder="e.g. Poured 18 m3 concrete, rebar tied 100%"></textarea>
+        <input id="engArea" type="hidden" />
+        <label class="lbl">Progress Details</label>
+        <textarea id="engNote" class="inp" rows="2" placeholder="Optional note about today's BOQ work..." oninput="saveEngDraftLocal()"></textarea>
         <div class="grid2">
-          <div><label class="lbl">Progress %</label><input id="engPct" type="number" class="inp" placeholder="85" /></div>
-          <div><label class="lbl">Workers Count</label><input id="engWorkers" type="number" class="inp" placeholder="12" /></div>
+          <div><label class="lbl">Auto % (BOQ)</label><input id="engPct" type="number" class="inp" placeholder="Auto" readonly /></div>
+          <div><label class="lbl">Workers</label><input id="engWorkers" type="number" class="inp" placeholder="12" oninput="saveEngDraftLocal()" /></div>
         </div>
         <div class="grid2">
-          <div><label class="lbl">Cement Used (bags)</label><input id="engCement" type="number" class="inp" placeholder="0" /></div>
-          <div><label class="lbl">Steel Used (tons)</label><input id="engSteel" type="number" step="0.1" class="inp" placeholder="0" /></div>
+          <div><label class="lbl">Cement (bags)</label><input id="engCement" type="number" class="inp" placeholder="0" oninput="saveEngDraftLocal()" /></div>
+          <div><label class="lbl">Steel (tons)</label><input id="engSteel" type="number" step="0.1" class="inp" placeholder="0" oninput="saveEngDraftLocal()" /></div>
         </div>
-        <label class="lbl">Site Issues / Delays (optional)</label>
-        <input id="engIssues" class="inp" placeholder="e.g. Rain 40 min / waiting gravel" />
-        <label class="lbl">📷 Site Progress Photo (optional — auto PPE check)</label>
-        <input id="engPhoto" type="file" accept="image/*" capture="environment" class="inp" onchange="compressPhoto(this, 'eng')" />
-        <img id="engPreview" class="preview" alt="Preview" />
-        <button id="btnSaveEng" class="btn-primary" onclick="saveEngineering()">📐 Submit Engineering Update</button>
+        <label class="lbl">Quick-Issue / Delays</label>
+        <div id="delayChips" class="chips">
+          <button type="button" class="chip" onclick="toggleChip(this)">Rain</button>
+          <button type="button" class="chip" onclick="toggleChip(this)">Waiting Concrete</button>
+          <button type="button" class="chip" onclick="toggleChip(this)">Waiting Rebar</button>
+          <button type="button" class="chip" onclick="toggleChip(this)">Truck Late</button>
+        </div>
+        <input id="engIssues" class="inp" style="margin-top:6px;" placeholder="Other delay/issue note..." oninput="saveEngDraftLocal()" />
+        <label class="lbl">Site Photos (up to 6 — auto PPE check)</label>
+        <div id="engPhotoStrip" class="pstrip"></div>
+        <input id="engPhotoInput" type="file" accept="image/*" capture="environment" multiple class="hidden" onchange="addEngPhotos(this)" />
+        <div class="btn-row">
+          <button id="btnSaveEng" class="btn-primary btn-outline" style="margin-top:0;" onclick="saveEngineering()">Save Draft</button>
+          <button id="btnSendPdf" class="btn-primary btn-teal" style="margin-top:0;" onclick="sendPdfNow()">Generate &amp; Send PDF</button>
+        </div>
       </div>
     </div>
 
-    <!-- TAB 3: STOCK & PR -->
+    <!-- TAB 3: STOREKEEPER STOCK & REQUESTS -->
     <div id="pane-stock" class="pane">
-      <div id="stockCards"></div>
       <div class="card">
-        <label class="lbl">Material / សម្ភារ</label>
-        <select id="stkMat" class="inp"></select>
-        <div class="grid2">
-          <div>
-            <label class="lbl">Action</label>
-            <select id="stkMode" class="inp">
-              <option value="count">Remaining Stock Count</option>
-              <option value="in">Delivery Stock-In (+)</option>
-            </select>
-          </div>
-          <div>
-            <label class="lbl">Quantity</label>
-            <input id="stkQty" type="number" step="0.1" class="inp" placeholder="180" />
-          </div>
+        <div class="card-hdr"><span>Live Stock</span><button class="qbtn-sm" onclick="boot(APP.currentSite)">↻</button></div>
+        <div id="stockCards"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span>Update / Request Material</span></div>
+        <div class="seg" style="margin-bottom:8px;">
+          <button id="stkModeCnt" class="on-full" onclick="setStkMode(false)">Remaining Count</button>
+          <button id="stkModeIn" onclick="setStkMode(true)">Stock-In (+)</button>
         </div>
-        <button id="btnSaveStk" class="btn-primary" onclick="saveStock()">📦 Update Stock &amp; Check PR</button>
+        <label class="lbl">BOQ Task Link (optional)</label><select id="stkBoq" class="inp"></select><label class="lbl">Material</label>
+        <select id="stkMat" class="inp" onchange="updatePrPreview()"></select>
+        <div class="grid2">
+          <div><label class="lbl">Qty</label><input id="stkQty" type="number" step="0.1" class="inp" placeholder="400" oninput="updatePrPreview()" /></div>
+          <div><label class="lbl">Supplier</label><input id="stkSupplier" class="inp" placeholder="SCG Phnom Penh" /></div>
+        </div>
+        <label class="lbl">Remark</label>
+        <input id="stkRemark" class="inp" placeholder="e.g. Deliver before 08:00 tomorrow" />
+        <div id="prNotice" class="notice hidden"></div>
+        <label class="lbl">Delivery Slip / Invoice Photo (optional)</label>
+        <div id="slipStrip" class="pstrip"></div>
+        <input id="slipInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="addSlipPhoto(this)" />
+        <button id="btnSaveStk" class="btn-primary btn-teal" onclick="saveStock()">Update Stock &amp; Send PR</button>
       </div>
     </div>
 
-    <!-- TAB 4: SAFETY & DEFECTS -->
+    <!-- TAB 4: SAFETY & QC TICKETS -->
     <div id="pane-tkt" class="pane">
+      <div class="seg" style="margin-bottom:9px;">
+        <button id="tktDefectBtn" class="on-half" onclick="setTicketKind('defect')">QC Defect (3d)</button>
+        <button id="tktSafetyBtn" onclick="setTicketKind('safety')">Safety Alert</button>
+      </div>
       <div class="card">
-        <label class="lbl">Ticket Type</label>
-        <div class="seg" style="margin-bottom:8px;">
-          <button id="tktDefectBtn" class="on-half" onclick="setTicketKind('defect')">🔧 QC Defect (3d)</button>
-          <button id="tktSafetyBtn" onclick="setTicketKind('safety')">🚨 Safety Alert</button>
-        </div>
-        <label class="lbl">Responsible Team</label>
+        <div class="card-hdr"><span>New Ticket</span></div>
+        <label class="lbl">BOQ Task Link (optional)</label><select id="tktBoq" class="inp"></select><label class="lbl">Team / Area</label>
         <select id="tktTeam" class="inp">
-          <option>Concrete</option><option>Rebar</option><option>Masonry</option>
+          <option>Concrete</option><option>Rebar / Scaffolding</option><option>Masonry</option>
           <option>MEP</option><option>Structure</option><option>Safety</option>
         </select>
-        <label class="lbl">Issue / Hazard Description</label>
-        <textarea id="tktDetail" class="inp" rows="3" placeholder="e.g. Wall crack 1.2m at Floor 1 OR Worker without harness"></textarea>
-        <label class="lbl">📷 Photo Proof (optional)</label>
-        <input id="tktPhoto" type="file" accept="image/*" capture="environment" class="inp" onchange="compressPhoto(this, 'tkt')" />
-        <img id="tktPreview" class="preview" alt="Preview" />
-        <button id="btnSaveTkt" class="btn-primary btn-danger" onclick="saveTicket()">🚨 Submit Ticket to Telegram</button>
+        <label class="lbl">Issue Description</label>
+        <textarea id="tktDetail" class="inp" rows="2" placeholder="Describe defect or safety hazard..."></textarea>
+        <label class="lbl">Camera Proof (optional)</label>
+        <div id="tktStrip" class="pstrip"></div>
+        <input id="tktInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="addTicketPhoto(this)" />
+        <button id="btnSaveTkt" class="btn-primary btn-danger" onclick="saveTicket()">Submit Ticket</button>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span>Open Tickets</span><span id="openTktCount">0</span></div>
+        <div id="openTicketList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: MANAGER INBOX & HQ CONTROL BRIEF -->
+    <div id="pane-inbox" class="pane">
+      <div class="seg" style="margin-bottom:9px;">
+        <button id="inbModeRev" class="on-dark" onclick="setInboxMode('review')">Manager Inbox</button>
+        <button id="inbModeHq" onclick="setInboxMode('hq')">HQ &amp; GM Brief</button>
+      </div>
+
+      <div id="inboxReviewView">
+        <div id="inboxSitePills" class="site-pills"></div>
+        <div id="inboxBody"><div class="card">Loading Manager Inbox...</div></div>
+      </div>
+
+      <div id="inboxHqView" class="hidden">
+        <div id="hqBody"><div class="card">Loading HQ Control &amp; GM Brief...</div></div>
       </div>
     </div>
   </div>
@@ -217,273 +237,478 @@
   <div id="toast" class="toast"></div>
 
   <div class="tabs">
-    <button class="tab active" onclick="openTab('att', this)"><span>👷</span>Attendance</button>
-    <button class="tab" onclick="openTab('eng', this)"><span>📐</span>Engineering</button>
-    <button class="tab" onclick="openTab('stock', this)"><span>🧱</span>Stock</button>
-    <button class="tab" onclick="openTab('tkt', this)"><span>🚨</span>Tickets</button>
+    <button id="tab-att" class="tab" onclick="openTab('att')"><span>👷</span>Attendance</button>
+    <button id="tab-eng" class="tab" onclick="openTab('eng')"><span>📐</span>Engineering</button>
+    <button id="tab-stock" class="tab" onclick="openTab('stock')"><span>🧱</span>Stock</button>
+    <button id="tab-tkt" class="tab" onclick="openTab('tkt')"><span>🚨</span>Tickets</button>
+    <button id="tab-inbox" class="tab hidden" onclick="openTab('inbox')"><span>📥</span>Inbox</button>
   </div>
 
   <script>
     // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT /exec URL BELOW:
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzwdU6pChaJAdpqwV3l5xuNE4P7bLrFbcKpj26KuKMjuwWMuFSZG5czLXJxcEni9XPH/exec';
+    const API_URL = 'PASTE_YOUR_DEPLOYED_EXEC_URL_HERE';
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
-
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: '', first_name: 'Tester', last_name: '' };
     const UID = String(tgUser.id || '');
     const UNAME = [tgUser.first_name || '', tgUser.last_name || ''].join(' ').trim() || 'Site User';
 
     const APP = {
-      date: '',
-      currentSite: 'Site A',
-      sites: [],
-      workers: [],
-      stock: [],
-      lockedSite: '',
-      ticketKind: 'defect',
-      photos: { eng: '', tkt: '' },
+      date: '', currentSite: 'Site A', sites: [], workers: [], stock: [], openTickets: [],
+      lockedSite: '', isManager: false, booted: false, boqItems: [], boqRollup: {}, boqMatToday: {},
+      engPhotos: [], slipPhoto: '', tktPhoto: '',
+      stkIsIn: false, ticketKind: 'defect', inboxMode: 'review', inboxSite: 'Site A',
     };
 
-    function haptic(type) {
-      try {
-        if (!tg || !tg.HapticFeedback) return;
-        if (type === 'ok') tg.HapticFeedback.notificationOccurred('success');
-        else tg.HapticFeedback.impactOccurred('light');
-      } catch (e) {}
-    }
-
+    function haptic(t) { try { if (tg && tg.HapticFeedback) { if (t === 'ok') tg.HapticFeedback.notificationOccurred('success'); else tg.HapticFeedback.impactOccurred('light'); } } catch (e) {} }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function showToast(msg, ms) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(function () { el.style.display = 'none'; }, ms || 3200);
+      const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block';
+      clearTimeout(window._tTimer); window._tTimer = setTimeout(function () { el.style.display = 'none'; }, ms || 3200);
     }
 
-    function openTab(id, btn) {
+    function openTab(id) {
       haptic('tap');
       document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('active'); });
       document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
       document.getElementById('pane-' + id).classList.add('active');
-      if (btn) btn.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'inbox') {
+        if (APP.inboxMode === 'hq') loadHqBrief(); else loadManagerInbox(APP.inboxSite || APP.currentSite);
+      }
     }
 
     async function apiGet(params) {
       const qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
-      const res = await fetch(API_URL + '?' + qs);
-      return await res.json();
+      return await (await fetch(API_URL + '?' + qs)).json();
     }
-
     async function apiPost(payload) {
-      // text/plain avoids CORS preflight OPTIONS on Google Apps Script!
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
-      });
-      return await res.json();
+      return await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })).json();
     }
 
     async function boot(siteOpt) {
       if (!API_URL || API_URL.indexOf('https://') !== 0) {
-        document.getElementById('userSub').textContent = '⚠️ Paste your Apps Script /exec URL into API_URL in index.html';
+        document.getElementById('userSub').textContent = '⚠️ Paste your Apps Script /exec URL into API_URL';
         return;
       }
       try {
         const d = await apiGet({ api: 'boot', uid: UID, uname: UNAME, site: siteOpt || '' });
         if (!d || !d.ok) { showToast('⚠️ ' + ((d && d.error) || 'Failed to load')); return; }
-        APP.date = d.date;
-        APP.currentSite = d.currentSite;
-        APP.sites = d.sites || [];
-        APP.workers = d.workers || [];
-        APP.stock = d.stock || [];
+        APP.date = d.date; APP.currentSite = d.currentSite; APP.inboxSite = d.currentSite;
+        APP.sites = d.sites || []; APP.workers = d.workers || []; APP.stock = d.stock || [];
+        APP.openTickets = d.openTickets || [];
+        APP.boqItems = d.boqItems || []; APP.boqRollup = d.boqRollup || {};
         APP.lockedSite = (d.user && d.user.lockedSite) || '';
+        APP.isManager = Boolean(d.user && d.user.isManager);
 
-        document.getElementById('companyTitle').textContent = '🏗️ ' + (d.company || 'TT Site Hub');
+        document.getElementById('companyTitle').textContent = d.company || 'TT Site Hub';
         document.getElementById('userSub').textContent = (d.user ? d.user.name : UNAME) + ' • ' + APP.date;
+        document.getElementById('engSiteTag').textContent = APP.currentSite;
+
+        const gpsEl = document.getElementById('gpsPill');
+        if (d.gpsStatus) { gpsEl.textContent = d.gpsStatus; gpsEl.classList.remove('hidden'); } else gpsEl.classList.add('hidden');
+
+        const cl = d.checklist || {};
+        document.getElementById('stAtt').textContent = (cl.attDone ? '✓ ' : '○ ') + 'Attendance';
+        document.getElementById('stAtt').className = cl.attDone ? 'done' : '';
+        document.getElementById('stWork').textContent = (cl.workDone ? '✓ ' : '● ') + 'Work/BOQ';
+        document.getElementById('stWork').className = cl.workDone ? 'done' : 'cur';
+        document.getElementById('stPhoto').textContent = (cl.photoDone ? '✓ ' : '○ ') + 'Photos';
+        document.getElementById('stPhoto').className = cl.photoDone ? 'done' : '';
 
         const sc = document.getElementById('siteControl');
-        if (APP.lockedSite) {
-          sc.innerHTML = '<div class="lock-pill">🔒 ' + APP.lockedSite + '</div>';
-        } else {
-          sc.innerHTML = '<select class="site-sel" onchange="boot(this.value)">' +
-            APP.sites.map(function (s) {
-              return '<option value="' + s.code + '"' + (s.code === APP.currentSite ? ' selected' : '') + '>' + s.code + '</option>';
-            }).join('') + '</select>';
+        if (APP.lockedSite) sc.innerHTML = '<span class="pill pill-teal">🔒 ' + esc(APP.lockedSite) + '</span>';
+        else sc.innerHTML = '<select class="site-sel" onchange="boot(this.value)">' + APP.sites.map(function (s) { return '<option value="' + esc(s.code) + '"' + (s.code === APP.currentSite ? ' selected' : '') + '>' + esc(s.code) + '</option>'; }).join('') + '</select>';
+
+        document.getElementById('tab-inbox').classList.toggle('hidden', !APP.isManager);
+
+        renderBoqSelectors(); renderWorkers(); renderStock(); renderTickets(); renderPhotoStrips(); loadSavedEngDraft(false);
+
+        if (!APP.booted) {
+          APP.booted = true;
+          const roles = (d.user && d.user.roles) || [];
+          if (APP.isManager) openTab('inbox');
+          else if (roles.indexOf('STOREKEEPER') !== -1) openTab('stock');
+          else if (roles.indexOf('SAFETY') !== -1 || roles.indexOf('QC') !== -1) openTab('tkt');
+          else openTab('att');
         }
-        renderWorkers();
-        renderStock();
-      } catch (err) {
-        showToast('⚠️ Network error: ' + err.message);
-      }
+      } catch (err) { showToast('⚠️ Network error: ' + err.message); }
     }
 
+    /* ---- TAB 1: ATTENDANCE ---- */
     function renderWorkers() {
       let full = 0, half = 0, abs = 0, ot = 0;
       const box = document.getElementById('workerList');
       if (!APP.workers.length) {
-        box.innerHTML = '<div class="card">No active workers for ' + APP.currentSite + '. Add in Workers sheet or /addworker.</div>';
-        document.getElementById('attStats').textContent = '0 workers registered for ' + APP.currentSite;
+        box.innerHTML = '<div class="card">No active workers for ' + esc(APP.currentSite) + '. Add in Workers sheet or /addworker.</div>';
+        document.getElementById('attStats').textContent = '0 workers registered';
+        document.getElementById('btnSaveAtt').textContent = 'Save All Attendance (0)';
         return;
       }
       box.innerHTML = APP.workers.map(function (w, i) {
         if (w.workUnit >= 1) full++; else if (w.workUnit >= 0.5) half++; else abs++;
         ot += Number(w.otHours) || 0;
-        return '<div class="card">' +
-          '<div class="wname">' + w.name + '</div>' +
-          '<div class="wmeta">' + w.id + ' &bull; ' + w.position + (w.nickname ? ' (' + w.nickname + ')' : '') + '</div>' +
-          '<div class="ctrl">' +
-            '<div class="seg">' +
-              '<button class="' + (w.workUnit >= 1 ? 'on-full' : '') + '" onclick="setWu(' + i + ',1)">Full</button>' +
-              '<button class="' + (w.workUnit === 0.5 ? 'on-half' : '') + '" onclick="setWu(' + i + ',0.5)">Half</button>' +
-              '<button class="' + (w.workUnit <= 0 ? 'on-abs' : '') + '" onclick="setWu(' + i + ',0)">Absent</button>' +
-            '</div>' +
-            '<div class="otbox">' +
-              '<button onclick="chgOt(' + i + ',-1)">−</button>' +
-              '<span>' + (w.otHours || 0) + 'h</span>' +
-              '<button onclick="chgOt(' + i + ',1)">+</button>' +
-            '</div>' +
+        return '<div class="card"><div class="wname">' + esc(w.name) + '</div>' +
+          '<div class="wmeta">' + esc(w.id) + ' • ' + esc(w.position) + ' • ' + esc(w.workerType || 'Daily') + (w.nickname ? ' (' + esc(w.nickname) + ')' : '') + '</div>' +
+          '<div class="ctrl"><div class="seg">' +
+            '<button class="' + (w.workUnit >= 1 ? 'on-full' : '') + '" onclick="setWu(' + i + ',1)">Full</button>' +
+            '<button class="' + (w.workUnit === 0.5 ? 'on-half' : '') + '" onclick="setWu(' + i + ',0.5)">Half</button>' +
+            '<button class="' + (w.workUnit <= 0 ? 'on-abs' : '') + '" onclick="setWu(' + i + ',0)">Absent</button>' +
+          '</div><div class="otbox"><button onclick="chgOt(' + i + ',-1)">−</button><span>' + (w.otHours || 0) + 'h</span><button onclick="chgOt(' + i + ',1)">+</button></div>' +
+          '<input type="number" step="0.5" min="0" style="width:54px;border:1px solid var(--line);border-radius:8px;padding:6px 4px;font-size:11.5px;text-align:center;" placeholder="$0" value="' + (w.borrowUsd || '') + '" title="Borrow $" oninput="APP.workers[' + i + '].borrowUsd=Number(this.value)||0"/>' +
           '</div></div>';
       }).join('');
-      document.getElementById('attStats').textContent = '✅ Full: ' + full + '  •  🌗 Half: ' + half + '  •  ❌ Absent: ' + abs + '  •  ⏱ OT: ' + ot + 'h';
+      document.getElementById('attStats').textContent = 'Full: ' + full + '  •  Half: ' + half + '  •  Absent: ' + abs + '  •  OT: ' + ot + 'h';
+      document.getElementById('btnSaveAtt').textContent = 'Save All Attendance (' + APP.workers.length + ')';
     }
-
     function setWu(i, v) { haptic('tap'); APP.workers[i].workUnit = v; if (v <= 0) APP.workers[i].otHours = 0; renderWorkers(); }
-    function chgOt(i, d) {
-      if (APP.workers[i].workUnit <= 0) return;
-      haptic('tap');
-      APP.workers[i].otHours = Math.max(0, Math.min(12, (Number(APP.workers[i].otHours) || 0) + d));
-      renderWorkers();
-    }
+    function chgOt(i, d) { if (APP.workers[i].workUnit <= 0) return; haptic('tap'); APP.workers[i].otHours = Math.max(0, Math.min(12, (Number(APP.workers[i].otHours) || 0) + d)); renderWorkers(); }
     function setAllFull() { haptic('tap'); APP.workers.forEach(function (w) { w.workUnit = 1; }); renderWorkers(); }
     function addOtAll() { haptic('tap'); APP.workers.forEach(function (w) { if (w.workUnit > 0) w.otHours = Math.min(12, (Number(w.otHours) || 0) + 1); }); renderWorkers(); }
-    function clearOtAll() { haptic('tap'); APP.workers.forEach(function (w) { w.otHours = 0; }); renderWorkers(); }
 
-    async function saveAttendance() {
-      const btn = document.getElementById('btnSaveAtt');
-      btn.disabled = true; btn.textContent = 'Saving...';
+    async function repeatYesterday() {
       try {
-        const r = await apiPost({ api: 'save_attendance', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, items: APP.workers });
-        if (r && r.ok) { haptic('ok'); showToast('✅ Saved! ' + (r.summary || ''), 3500); }
-        else showToast('⚠️ ' + ((r && r.message) || 'Save failed'));
+        const r = await apiGet({ api: 'yesterday_attendance', uid: UID, site: APP.currentSite, date: APP.date });
+        if (!r || !r.ok || !r.items.length) { showToast('No previous attendance found yet.'); return; }
+        const map = {}; r.items.forEach(function (it) { map[it.id] = it.workUnit; });
+        APP.workers.forEach(function (w) { if (map[w.id] !== undefined) w.workUnit = map[w.id]; w.otHours = 0; });
+        renderWorkers(); haptic('ok'); showToast('Copied crew from ' + r.sourceDate + '!');
       } catch (e) { showToast('⚠️ ' + e.message); }
-      btn.disabled = false; btn.textContent = '💾 Save All Attendance';
     }
 
-    function compressPhoto(input, slot) {
-      const file = input.files && input.files[0];
-      if (!file) { APP.photos[slot] = ''; return; }
+    async function saveAttendance() {
+      const btn = document.getElementById('btnSaveAtt'); btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const r = await apiPost({ api: 'save_attendance', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, items: APP.workers });
+        if (r && r.ok) { haptic('ok'); showToast('✅ Saved! ' + (r.summary || '')); document.getElementById('stAtt').textContent = '✓ Attendance'; document.getElementById('stAtt').className = 'done'; }
+        else showToast('⚠️ ' + ((r && r.message) || 'Error'));
+      } catch (e) { showToast('⚠️ ' + e.message); }
+      btn.disabled = false; btn.textContent = 'Save All Attendance (' + APP.workers.length + ')';
+    }
+
+    /* ---- v7 BOQ-FIRST HELPERS ---- */
+    function renderBoqSelectors() {
+      const opts = APP.boqItems.length
+        ? APP.boqItems.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.id) + ' • ' + esc(b.desc) + ' [Rem: ' + b.remaining + ' ' + esc(b.unit) + ']</option>'; }).join('')
+        : '<option value="">-- No BOQ items --</option>';
+      document.getElementById('engBoq').innerHTML = opts;
+      document.getElementById('stkBoq').innerHTML = '<option value="">-- General / No BOQ link --</option>' + opts;
+      document.getElementById('tktBoq').innerHTML = '<option value="">-- General / No BOQ link --</option>' + opts;
+      onSelectBoq();
+    }
+    function getSelectedBoq() {
+      const id = document.getElementById('engBoq').value;
+      return APP.boqItems.filter(function (b) { return b.id === id; })[0] || null;
+    }
+    function onSelectBoq() {
+      const b = getSelectedBoq();
+      const box = document.getElementById('boqMetaBox');
+      const mbox = document.getElementById('boqMatBox');
+      APP.boqMatToday = {};
+      if (!b) { box.classList.add('hidden'); mbox.innerHTML = ''; return; }
+      document.getElementById('engTeam').value = b.team || 'General';
+      document.getElementById('engArea').value = b.zone + ' — ' + b.desc;
+      document.getElementById('engTodayQty').value = b.todayDone || '';
+      document.getElementById('engQc').value = b.qcStatus || 'Pending';
+      (b.materials || []).forEach(function (m) { APP.boqMatToday[m.material] = m.usedToday || 0; });
+      mbox.innerHTML = (b.materials || []).length ? ('<label class="lbl">BOQ Materials Used Today</label>' + (b.materials || []).map(function (m, idx) {
+        return '<div class="list-row"><div><strong>' + esc(m.material) + '</strong> <span style="font-size:11px;color:var(--muted);">(Rem: <span id="bmRem_' + idx + '">' + m.remaining + '</span> ' + esc(m.unit) + ')</span></div>' +
+          '<input type="number" step="0.1" style="width:78px;border:1px solid var(--line);border-radius:7px;padding:5px 6px;font-size:12px;" value="' + (m.usedToday || '') + '" placeholder="0" oninput="onBoqMatInput(\'' + esc(m.material) + '\',' + idx + ',' + m.allowed + ',' + m.usedPrev + ',this.value)"/></div>';
+      }).join('')) : '';
+      updateBoqLiveMath();
+    }
+    function onBoqMatInput(matName, idx, allowed, usedPrev, val) {
+      const v = Number(val) || 0;
+      APP.boqMatToday[matName] = v;
+      const rem = Math.round((allowed - usedPrev - v) * 100) / 100;
+      const el = document.getElementById('bmRem_' + idx);
+      if (el) { el.textContent = rem + (rem < 0 ? ' ⚠ OVER BOQ' : ''); el.style.color = rem < 0 ? '#dc2626' : '#0f766e'; }
+    }
+    function updateBoqLiveMath() {
+      const b = getSelectedBoq(); if (!b) return;
+      const box = document.getElementById('boqMetaBox');
+      const qty = Number(document.getElementById('engTodayQty').value) || 0;
+      const newDone = Math.round((b.prevDone + qty) * 100) / 100;
+      const newRem = Math.round((b.totalQty - newDone) * 100) / 100;
+      const pct = b.totalQty > 0 ? Math.min(100, Math.round((newDone / b.totalQty) * 1000) / 10) : 0;
+      document.getElementById('engPct').value = pct;
+      const over = b.totalQty > 0 && newDone > b.totalQty;
+      box.innerHTML = '<strong>' + esc(b.type) + '</strong> • Total: ' + b.totalQty + ' ' + esc(b.unit) + ' • Done: ' + newDone + ' • Rem: <strong>' + newRem + '</strong> (' + pct + '%)' + (over ? ' <span class="pill pill-red">⚠ OVER BOQ</span>' : '');
+      box.classList.remove('hidden');
+    }
+
+    /* ---- TAB 2: ENGINEERING & BOQ ---- */
+    function draftKey() { return 'tt_eng_draft_' + APP.currentSite; }
+    function saveEngDraftLocal() {
+      const d = { team: document.getElementById('engTeam').value, area: document.getElementById('engArea').value, note: document.getElementById('engNote').value, pct: document.getElementById('engPct').value, workers: document.getElementById('engWorkers').value, cement: document.getElementById('engCement').value, steel: document.getElementById('engSteel').value, issues: document.getElementById('engIssues').value };
+      try { localStorage.setItem(draftKey(), JSON.stringify(d)); document.getElementById('autoSaveLabel').textContent = '● Auto-saved'; } catch (e) {}
+    }
+    function loadSavedEngDraft(notify) {
+      try {
+        const raw = localStorage.getItem(draftKey()); if (!raw) { if (notify) showToast('No saved draft yet.'); return; }
+        const d = JSON.parse(raw);
+        if (d.team) document.getElementById('engTeam').value = d.team;
+        document.getElementById('engArea').value = d.area || '';
+        document.getElementById('engNote').value = d.note || '';
+        document.getElementById('engPct').value = d.pct || '';
+        document.getElementById('engWorkers').value = d.workers || '';
+        document.getElementById('engCement').value = d.cement || '';
+        document.getElementById('engSteel').value = d.steel || '';
+        document.getElementById('engIssues').value = d.issues || '';
+        if (notify) showToast('Loaded saved draft!');
+      } catch (e) {}
+    }
+    function toggleChip(btn) {
+      haptic('tap'); btn.classList.toggle('on');
+      const active = Array.from(document.querySelectorAll('#delayChips .chip.on')).map(function (b) { return b.textContent; });
+      document.getElementById('engIssues').value = active.join(', ');
+      saveEngDraftLocal();
+    }
+    function compressFile(file, cb) {
       const reader = new FileReader();
       reader.onload = function (ev) {
         const img = new Image();
         img.onload = function () {
-          const maxW = 1200;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
+          const maxW = 1100, sc = img.width > maxW ? (maxW / img.width) : 1;
+          const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL('image/jpeg', 0.78);
-          APP.photos[slot] = dataUrl;
-          const prev = document.getElementById(slot + 'Preview');
-          prev.src = dataUrl; prev.style.display = 'block';
+          cb(c.toDataURL('image/jpeg', 0.76));
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
-
+    function addEngPhotos(input) {
+      const files = Array.from(input.files || []).slice(0, 6 - APP.engPhotos.length);
+      files.forEach(function (f) { compressFile(f, function (uri) { APP.engPhotos.push(uri); renderPhotoStrips(); }); });
+      input.value = '';
+    }
+    function addSlipPhoto(input) { const f = input.files && input.files[0]; if (f) compressFile(f, function (u) { APP.slipPhoto = u; renderPhotoStrips(); }); input.value = ''; }
+    function addTicketPhoto(input) { const f = input.files && input.files[0]; if (f) compressFile(f, function (u) { APP.tktPhoto = u; renderPhotoStrips(); }); input.value = ''; }
+    function renderPhotoStrips() {
+      document.getElementById('engPhotoStrip').innerHTML =
+        APP.engPhotos.map(function (u, i) { return '<div class="pbox"><img src="' + u + '"/><button class="rm" onclick="APP.engPhotos.splice(' + i + ',1);renderPhotoStrips()">×</button></div>'; }).join('') +
+        (APP.engPhotos.length < 6 ? '<div class="padd" onclick="document.getElementById(\'engPhotoInput\').click()">📷<br/>+ Photo</div>' : '');
+      document.getElementById('slipStrip').innerHTML =
+        (APP.slipPhoto ? '<div class="pbox"><img src="' + APP.slipPhoto + '"/><button class="rm" onclick="APP.slipPhoto=\'\';renderPhotoStrips()">×</button></div>' : '') +
+        '<div class="padd" onclick="document.getElementById(\'slipInput\').click()">📷<br/>Slip</div>';
+      document.getElementById('tktStrip').innerHTML =
+        (APP.tktPhoto ? '<div class="pbox"><img src="' + APP.tktPhoto + '"/><button class="rm" onclick="APP.tktPhoto=\'\';renderPhotoStrips()">×</button></div>' : '') +
+        '<div class="padd" onclick="document.getElementById(\'tktInput\').click()">📷<br/>Proof</div>';
+    }
     async function saveEngineering() {
-      const btn = document.getElementById('btnSaveEng');
-      btn.disabled = true; btn.textContent = 'Submitting...';
+      const btn = document.getElementById('btnSaveEng'); btn.disabled = true; btn.textContent = 'Saving...';
       try {
         const r = await apiPost({
           api: 'save_engineering', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date,
-          team: document.getElementById('engTeam').value,
-          area: document.getElementById('engArea').value,
-          note: document.getElementById('engNote').value,
-          progressPct: document.getElementById('engPct').value,
-          workers: document.getElementById('engWorkers').value,
-          cementBags: document.getElementById('engCement').value,
-          steelTons: document.getElementById('engSteel').value,
-          issues: document.getElementById('engIssues').value,
-          photoBase64: APP.photos.eng,
+          team: document.getElementById('engTeam').value, area: document.getElementById('engArea').value,
+          note: document.getElementById('engNote').value, progressPct: document.getElementById('engPct').value,
+          workers: document.getElementById('engWorkers').value, cementBags: document.getElementById('engCement').value,
+          steelTons: document.getElementById('engSteel').value, issues: document.getElementById('engIssues').value,
+          boqId: document.getElementById('engBoq').value, todayQty: document.getElementById('engTodayQty').value, qcStatus: document.getElementById('engQc').value, matUsed: APP.boqMatToday,
+          photos: APP.engPhotos,
         });
         if (r && r.ok) {
           haptic('ok'); showToast('✅ ' + r.message);
-          document.getElementById('engNote').value = '';
-          document.getElementById('engIssues').value = '';
-          APP.photos.eng = '';
-          document.getElementById('engPreview').style.display = 'none';
+          if (Array.isArray(r.boqItems)) { APP.boqItems = r.boqItems; renderBoqSelectors(); }
+          APP.engPhotos = []; renderPhotoStrips();
+          document.getElementById('stWork').textContent = '✓ Work/BOQ'; document.getElementById('stWork').className = 'done';
+          if (r.photoCount > 0) { document.getElementById('stPhoto').textContent = '✓ Photos'; document.getElementById('stPhoto').className = 'done'; }
         } else showToast('⚠️ ' + ((r && r.message) || 'Error'));
       } catch (e) { showToast('⚠️ ' + e.message); }
-      btn.disabled = false; btn.textContent = '📐 Submit Engineering Update';
+      btn.disabled = false; btn.textContent = 'Save Draft';
+    }
+    async function sendPdfNow() {
+      const btn = document.getElementById('btnSendPdf'); btn.disabled = true; btn.textContent = 'Building PDF...';
+      try {
+        const r = await apiPost({ api: 'send_pdf_now', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date });
+        if (r && r.ok) { haptic('ok'); showToast(r.message, 4000); }
+        else showToast('⚠️ ' + ((r && r.message) || 'PDF error'));
+      } catch (e) { showToast('⚠️ ' + e.message); }
+      btn.disabled = false; btn.textContent = 'Generate & Send PDF';
     }
 
+    /* ---- TAB 3: STOCK & PR ---- */
     function renderStock() {
-      const cards = document.getElementById('stockCards');
-      const sel = document.getElementById('stkMat');
-      if (!APP.stock.length) {
-        cards.innerHTML = '<div class="card">No stock items in Stock_Inventory for ' + APP.currentSite + '.</div>';
-        sel.innerHTML = '<option value="">-- No materials --</option>';
-        return;
-      }
+      const cards = document.getElementById('stockCards'), sel = document.getElementById('stkMat');
+      if (!APP.stock.length) { cards.innerHTML = '<div style="font-size:12px;color:var(--muted);">No stock items for ' + esc(APP.currentSite) + '.</div>'; sel.innerHTML = ''; return; }
       cards.innerHTML = APP.stock.map(function (m) {
         const low = m.daysLeft <= 2;
-        return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;">' +
-          '<div><div class="wname">' + m.material + '</div><div class="wmeta">Stock: ' + m.stockQty + ' ' + m.unit + ' • Use: ' + m.dailyUsage + '/day</div></div>' +
-          '<span class="badge ' + (low ? 'b-low' : 'b-ok') + '">' + m.daysLeft + ' days</span>' +
-        '</div>';
+        return '<div class="list-row"><div><strong>' + esc(m.material) + '</strong> <span style="color:var(--muted);">• ' + m.stockQty + ' ' + esc(m.unit) + ' (' + m.daysLeft + 'd)</span></div><span class="pill ' + (low ? 'pill-red' : 'pill-teal') + '">' + (low ? 'LOW' : 'OK') + '</span></div>';
       }).join('');
-      sel.innerHTML = APP.stock.map(function (m) { return '<option value="' + m.material + '">' + m.material + ' (' + m.unit + ')</option>'; }).join('');
+      sel.innerHTML = APP.stock.map(function (m) { return '<option value="' + esc(m.material) + '">' + esc(m.material) + ' (' + esc(m.unit) + ')</option>'; }).join('');
+      updatePrPreview();
     }
-
+    function setStkMode(isIn) {
+      haptic('tap'); APP.stkIsIn = isIn;
+      document.getElementById('stkModeCnt').className = isIn ? '' : 'on-full';
+      document.getElementById('stkModeIn').className = isIn ? 'on-full' : '';
+      updatePrPreview();
+    }
+    function updatePrPreview() {
+      const el = document.getElementById('prNotice'), name = document.getElementById('stkMat').value;
+      const m = APP.stock.filter(function (x) { return x.material === name; })[0];
+      if (!m || APP.stkIsIn) { el.classList.add('hidden'); return; }
+      const qty = Number(document.getElementById('stkQty').value);
+      const est = Math.round((m.reorderQty || 100) * (m.unitPrice || 0));
+      if (!isNaN(qty) && qty > 0 && (qty / (m.dailyUsage || 1)) <= 2) {
+        el.textContent = 'Low Stock PR Est. $' + est.toLocaleString() + (est >= 5000 ? ' (≥ $5,000 → GM Approve)' : ' (< $5,000 → Accountant Approve)');
+        el.classList.remove('hidden');
+      } else el.classList.add('hidden');
+    }
     async function saveStock() {
-      const btn = document.getElementById('btnSaveStk');
-      btn.disabled = true; btn.textContent = 'Updating...';
+      const btn = document.getElementById('btnSaveStk'); btn.disabled = true; btn.textContent = 'Updating...';
       try {
-        const r = await apiPost({
-          api: 'save_stock', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date,
-          material: document.getElementById('stkMat').value,
-          qty: document.getElementById('stkQty').value,
-          isStockIn: document.getElementById('stkMode').value === 'in',
-        });
-        if (r && r.ok) {
-          haptic('ok'); showToast('✅ ' + r.message);
-          if (Array.isArray(r.stock)) { APP.stock = r.stock; renderStock(); }
-          document.getElementById('stkQty').value = '';
-        } else showToast('⚠️ ' + ((r && r.message) || 'Error'));
+        const r = await apiPost({ api: 'save_stock', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, material: document.getElementById('stkMat').value, qty: document.getElementById('stkQty').value, isStockIn: APP.stkIsIn, supplier: document.getElementById('stkSupplier').value, remark: document.getElementById('stkRemark').value, boqId: document.getElementById('stkBoq').value, photoBase64: APP.slipPhoto });
+        if (r && r.ok) { haptic('ok'); showToast('✅ ' + r.message); if (r.stock) { APP.stock = r.stock; renderStock(); } document.getElementById('stkQty').value = ''; APP.slipPhoto = ''; renderPhotoStrips(); }
+        else showToast('⚠️ ' + ((r && r.message) || 'Error'));
       } catch (e) { showToast('⚠️ ' + e.message); }
-      btn.disabled = false; btn.textContent = '📦 Update Stock & Check PR';
+      btn.disabled = false; btn.textContent = 'Update Stock & Send PR';
     }
 
+    /* ---- TAB 4: SAFETY & QC TICKETS ---- */
     function setTicketKind(kind) {
-      haptic('tap');
-      APP.ticketKind = kind;
+      haptic('tap'); APP.ticketKind = kind;
       document.getElementById('tktDefectBtn').className = kind === 'defect' ? 'on-half' : '';
       document.getElementById('tktSafetyBtn').className = kind === 'safety' ? 'on-abs' : '';
+      document.getElementById('btnSaveTkt').textContent = kind === 'safety' ? 'Send Urgent Safety Alert (Stop-Work)' : 'Open 3-Day QC Defect Ticket';
+    }
+    function renderTickets() {
+      document.getElementById('openTktCount').textContent = String(APP.openTickets.length);
+      const box = document.getElementById('openTicketList');
+      if (!APP.openTickets.length) { box.innerHTML = '<div style="font-size:12px;color:var(--muted);">No open tickets for ' + esc(APP.currentSite) + ' ✓</div>'; return; }
+      box.innerHTML = APP.openTickets.map(function (t) {
+        const isSafe = t.kind === 'safety';
+        return '<div class="list-row"><div><div style="font-weight:700;">' + esc(t.id) + ' • ' + esc(t.detail) + '</div>' +
+          '<div style="font-size:11px;color:var(--muted);">' + (isSafe ? 'Safety' : (esc(t.team) + ' • Due ' + esc(t.dueDate))) + '</div></div>' +
+          '<div style="display:flex;gap:4px;align-items:center;"><span class="pill ' + (isSafe ? 'pill-red' : 'pill-amber') + '">' + (isSafe ? 'OPEN' : 'QC') + '</span>' +
+          '<button class="qbtn-sm" onclick="closeTicket(\'' + t.kind + '\',\'' + esc(t.id) + '\')">' + (isSafe ? 'Close' : 'Fixed') + '</button></div></div>';
+      }).join('');
+    }
+    async function saveTicket() {
+      const btn = document.getElementById('btnSaveTkt'); btn.disabled = true;
+      try {
+        const r = await apiPost({ api: 'save_ticket', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, kind: APP.ticketKind, team: document.getElementById('tktTeam').value, detail: document.getElementById('tktDetail').value, boqId: document.getElementById('tktBoq').value, photoBase64: APP.tktPhoto });
+        if (r && r.ok) { haptic('ok'); showToast(r.message); document.getElementById('tktDetail').value = ''; APP.tktPhoto = ''; renderPhotoStrips(); if (r.openTickets) { APP.openTickets = r.openTickets; renderTickets(); } }
+        else showToast('⚠️ ' + ((r && r.message) || 'Error'));
+      } catch (e) { showToast('⚠️ ' + e.message); }
+      btn.disabled = false;
+    }
+    async function closeTicket(kind, id) {
+      try {
+        const r = await apiPost({ api: 'close_ticket', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, kind: kind, id: id });
+        if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.openTickets) { APP.openTickets = r.openTickets; renderTickets(); } }
+      } catch (e) { showToast('⚠️ ' + e.message); }
     }
 
-    async function saveTicket() {
-      const btn = document.getElementById('btnSaveTkt');
-      btn.disabled = true; btn.textContent = 'Submitting...';
+    /* ---- TAB 5: MANAGER INBOX & HQ CONTROL BRIEF ---- */
+    function setInboxMode(mode) {
+      haptic('tap'); APP.inboxMode = mode;
+      document.getElementById('inbModeRev').className = mode === 'review' ? 'on-dark' : '';
+      document.getElementById('inbModeHq').className = mode === 'hq' ? 'on-dark' : '';
+      document.getElementById('inboxReviewView').classList.toggle('hidden', mode !== 'review');
+      document.getElementById('inboxHqView').classList.toggle('hidden', mode !== 'hq');
+      if (mode === 'hq') loadHqBrief(); else loadManagerInbox(APP.inboxSite || APP.currentSite);
+    }
+
+    async function loadManagerInbox(siteCode) {
+      APP.inboxSite = siteCode;
+      document.getElementById('inboxBody').innerHTML = '<div class="card">Loading ' + esc(siteCode) + '...</div>';
       try {
-        const r = await apiPost({
-          api: 'save_ticket', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date,
-          kind: APP.ticketKind,
-          team: document.getElementById('tktTeam').value,
-          detail: document.getElementById('tktDetail').value,
-          photoBase64: APP.photos.tkt,
-        });
-        if (r && r.ok) {
-          haptic('ok'); showToast(r.message);
-          document.getElementById('tktDetail').value = '';
-          APP.photos.tkt = '';
-          document.getElementById('tktPreview').style.display = 'none';
-        } else showToast('⚠️ ' + ((r && r.message) || 'Error'));
+        const d = await apiGet({ api: 'manager_inbox', uid: UID, site: siteCode, date: APP.date });
+        if (!d || !d.ok) return;
+        renderInboxView(d);
       } catch (e) { showToast('⚠️ ' + e.message); }
-      btn.disabled = false; btn.textContent = '🚨 Submit Ticket to Telegram';
+    }
+
+    function renderInboxView(d) {
+      document.getElementById('inboxSitePills').innerHTML = (d.overview || []).map(function (o) {
+        const dotCls = o.light === 'green' ? 'd-green' : (o.light === 'amber' ? 'd-amber' : 'd-red');
+        return '<button class="sp' + (o.code === d.currentSite ? ' active' : '') + '" onclick="loadManagerInbox(\'' + esc(o.code) + '\')"><span class="dot ' + dotCls + '"></span>' + esc(o.code) + '</button>';
+      }).join('');
+
+      const s = d.summary || {};
+      const ghostHtml = (s.ghostAlerts && s.ghostAlerts.length) ? '<div class="notice notice-red">⚠️ Duplicate Worker Alert: ' + esc(s.ghostAlerts.join(' | ')) + '</div>' : '';
+      const attHtml = (d.attendance || []).length ? d.attendance.map(function (w) {
+        const lbl = w.workUnit >= 1 ? ('Full 1.0' + (w.otHours ? ' • +' + w.otHours + 'h OT' : '')) : (w.workUnit >= 0.5 ? ('Half 0.5' + (w.otHours ? ' • +' + w.otHours + 'h OT' : '')) : 'Absent 0');
+        return '<div class="list-row"><span>' + esc(w.name) + '</span><strong>' + lbl + '</strong></div>';
+      }).join('') : '<div style="font-size:12px;color:var(--muted);">No attendance logged yet.</div>';
+
+      const boqInbHtml = (d.boqItems || []).length ? d.boqItems.map(function (b) {
+        return '<div class="list-row"><div><strong>' + esc(b.id) + ' • ' + esc(b.desc) + '</strong> <span class="pill ' + (b.type === 'VO' ? 'pill-amber' : 'pill-teal') + '">' + esc(b.type) + '</span>' + (b.overBoq ? ' <span class="pill pill-red">⚠ OVER BOQ</span>' : '') +
+          '<div style="font-size:11px;color:var(--muted);">Today: ' + b.todayDone + ' • Rem: ' + b.remaining + ' ' + esc(b.unit) + ' • QC: ' + esc(b.qcStatus) + '</div></div><strong>' + b.pct + '%</strong></div>';
+      }).join('') : '';
+      const engHtml = boqInbHtml + ((d.engineering || []).length ? d.engineering.map(function (e) {
+        return '<div class="list-row"><div><strong>' + esc(e.note) + '</strong><div style="font-size:11px;color:var(--muted);">' +
+          [e.pct !== '' && e.pct !== null ? (e.pct + '%') : '', e.cement ? (e.cement + ' bags Cement') : '', e.steel ? (e.steel + 't Steel') : ''].filter(Boolean).join(' • ') + '</div>' +
+          (e.issues ? '<div class="notice" style="margin-top:4px;padding:4px 7px;">⚠ ' + esc(e.issues) + '</div>' : '') + '</div></div>';
+      }).join('') : (boqInbHtml ? '' : '<div style="font-size:12px;color:var(--muted);">No engineering updates today.</div>'));
+
+      const prHtml = (d.requests || []).length ? d.requests.map(function (r) {
+        return '<div class="list-row"><div><strong>' + esc(r.prId) + ' • ' + r.qty + ' ' + esc(r.unit) + ' ' + esc(r.material) + ' ($' + Number(r.total).toFixed(0) + ')</strong>' +
+          (r.overBoq ? ' <span class="pill pill-amber">OVER BOQ</span>' : '') +
+          '<div style="font-size:11px;color:var(--muted);">' + (r.supplier ? ('Supplier: ' + esc(r.supplier) + ' • ') : '') + esc(r.status) + (r.remark ? (' • ' + esc(r.remark)) : '') + '</div></div></div>';
+      }).join('') : '<div style="font-size:12px;color:var(--muted);">No active material requests.</div>';
+
+      const isApp = d.reportStatus === 'Approved';
+      document.getElementById('inboxBody').innerHTML =
+        '<div class="card"><div class="card-hdr"><span>Summary • ' + esc(d.currentSite) + '</span><span class="pill ' + (isApp ? 'pill-teal' : 'pill-amber') + '">' + esc(d.reportStatus || 'Draft') + '</span></div>' +
+          '<div class="kpi-grid">' +
+            '<div class="kpi"><div class="k">Progress / Plan</div><div class="v">' + s.actualPct + '% / ' + s.planPct + '%</div></div>' +
+            '<div class="kpi"><div class="k">Crew • OT</div><div class="v">' + s.crewTotal + ' • ' + s.otTotal + 'h</div></div>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:var(--teal);font-weight:700;margin-top:6px;">GPS: ' + esc(s.gpsStatus) + '</div>' + ghostHtml +
+        '</div>' +
+        '<div class="card"><div class="card-hdr"><span>Attendance &amp; OT</span><button class="qbtn-sm" onclick="returnSec(\'Attendance\')">Return</button></div>' + attHtml + '</div>' +
+        '<div class="card"><div class="card-hdr"><span>Engineering &amp; BOQ</span><button class="qbtn-sm" onclick="returnSec(\'Engineering\')">Return</button></div>' + engHtml + '</div>' +
+        '<div class="card"><div class="card-hdr"><span>Material Requests</span><button class="qbtn-sm" onclick="returnSec(\'Material Request\')">Return</button></div>' + prHtml + '</div>' +
+        '<div class="card"><div class="card-hdr"><span>Site Photos (' + (d.photos || []).length + ')</span></div>' +
+          ((d.photos || []).length ? d.photos.map(function (p, i) { return '<div class="list-row"><span>📷 ' + (i + 1) + '. ' + esc(p.desc) + '</span><a href="' + esc(p.url) + '" target="_blank" style="color:var(--teal);font-size:11.5px;font-weight:700;">Open</a></div>'; }).join('') : '<div style="font-size:12px;color:var(--muted);">No photos logged yet today.</div>') +
+        '</div>' +
+        '<button id="btnAppAll" class="btn-primary btn-teal" ' + (isApp ? 'disabled' : '') + ' onclick="approveAll(\'' + esc(d.currentSite) + '\',\'' + esc(d.reportId) + '\')">' + (isApp ? '🔒 Approved' : '✓ Approve Entire Report (' + esc(d.currentSite) + ')') + '</button>';
+    }
+
+    async function approveAll(siteCode, reportId) {
+      const btn = document.getElementById('btnAppAll'); btn.disabled = true; btn.textContent = 'Approving...';
+      try {
+        const r = await apiPost({ api: 'approve_entire_report', uid: UID, actor: UNAME, site: siteCode, date: APP.date, reportId: reportId });
+        if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.inbox) renderInboxView(r.inbox); }
+      } catch (e) { showToast('⚠️ ' + e.message); }
+    }
+
+    async function returnSec(section) {
+      const note = window.prompt('Return "' + section + '" for ' + APP.inboxSite + ' — reason / note:');
+      if (!note) return;
+      try {
+        const r = await apiPost({ api: 'return_section', uid: UID, actor: UNAME, site: APP.inboxSite, date: APP.date, section: section, note: note });
+        if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.inbox) renderInboxView(r.inbox); }
+      } catch (e) { showToast('⚠️ ' + e.message); }
+    }
+
+    async function loadHqBrief() {
+      document.getElementById('hqBody').innerHTML = '<div class="card">Loading HQ Control &amp; GM Brief...</div>';
+      try {
+        const d = await apiGet({ api: 'hq_brief', uid: UID, date: APP.date });
+        if (!d || !d.ok) return;
+        const rowsHtml = (d.overview || []).map(function (o) {
+          const dc = o.light === 'green' ? 'd-green' : (o.light === 'amber' ? 'd-amber' : 'd-red');
+          return '<div class="list-row" style="cursor:pointer;" onclick="APP.inboxSite=\'' + esc(o.code) + '\';setInboxMode(\'review\')"><span><span class="dot ' + dc + '"></span><strong>' + esc(o.name) + '</strong></span><span style="font-size:12px;font-weight:700;color:' + (o.light === 'green' ? 'var(--teal)' : (o.light === 'red' ? 'var(--red)' : '#b45309')) + ';">' + esc(o.label) + '</span></div>';
+        }).join('');
+        const t = d.totals || {};
+        document.getElementById('hqBody').innerHTML =
+          '<div class="card"><div class="card-hdr"><span>Daily Site Status (17:00)</span></div>' + rowsHtml + '</div>' +
+          '<div class="card"><div class="card-hdr"><span>Today\'s Totals</span></div><div class="kpi-grid">' +
+            '<div class="kpi"><div class="k">Total Crew</div><div class="v">' + t.totalCrew + '</div></div>' +
+            '<div class="kpi"><div class="k">Total OT</div><div class="v">' + t.totalOt + 'h</div></div>' +
+            '<div class="kpi"><div class="k">Open PRs</div><div class="v">' + t.openPrsCount + ' ($' + Number(t.openPrsUsd).toLocaleString() + ')</div></div>' +
+            '<div class="kpi"><div class="k">Safety Alerts</div><div class="v">' + t.openSafetyCount + (t.openSafetyCount === 0 ? ' ✓' : '') + '</div></div>' +
+          '</div></div>' +
+          '<div class="card"><div class="card-hdr"><span>GM Brief — Top Decisions</span></div>' +
+            (d.decisions || []).map(function (x, i) { return '<div class="list-row"><span><strong>' + (i + 1) + '.</strong> ' + esc(x) + '</span></div>'; }).join('') +
+          '</div>' +
+          '<button class="btn-primary" onclick="setInboxMode(\'review\')">Open Manager Inbox (' + (t.waitingCount || 0) + ' Waiting) →</button>';
+      } catch (e) { showToast('⚠️ ' + e.message); }
     }
 
     boot('');

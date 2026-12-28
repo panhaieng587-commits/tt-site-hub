@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>DACMEP Site Hub v9</title>
+  <title>DACMEP Site Hub v9.5</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -120,10 +120,34 @@
     .bp-item.done { opacity:.62; background:#f8fafc; }
     .bp-bar { height:4px; border-radius:4px; background:#e2e8f0; overflow:hidden; margin-top:5px; }
     .bp-bar > div { height:100%; background:var(--teal); border-radius:4px; }
+    .sync-pill { background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); font-size:10.5px; }
+    .sync-pill.live { background:rgba(16,185,129,0.22); border-color:#6ee7b7; }
+    .lock-screen { position:fixed; inset:0; z-index:999; background:linear-gradient(160deg,#0f172a 0%,#134e4a 100%); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .lock-card { background:#fff; color:var(--navy); border-radius:16px; padding:24px 20px; width:100%; max-width:380px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.35); }
+    .lock-ico { width:56px; height:56px; border-radius:99px; background:#fef2f2; color:#dc2626; display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 12px; border:1.5px solid #fecaca; }
+    .lock-title { font-size:17px; font-weight:700; color:var(--navy); margin:0 0 6px; }
+    .lock-msg { font-size:12.5px; color:#475569; line-height:1.55; margin:0 0 14px; }
+    .lock-idbox { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:14px; font-size:12px; }
+    .lock-idbox strong { font-size:15px; color:var(--teal); letter-spacing:0.4px; }
     .hidden { display:none !important; }
   </style>
 </head>
 <body>
+  <!-- v9.5 3-Layer Access Lock Screen -->
+  <div id="accessLockOverlay" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="lock-ico">🔒</div>
+      <h2 id="lockTitle" class="lock-title">DACMEP Site Hub — Locked</h2>
+      <p id="lockMsg" class="lock-msg">Authorized DACMEP staff only. Please open this Mini App inside Telegram (@DACMEP_Bot).</p>
+      <div id="lockIdBox" class="lock-idbox hidden">
+        <div style="font-size:10.5px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Your Telegram User ID</div>
+        <strong id="lockUidVal"></strong>
+        <div style="margin-top:8px;"><button type="button" class="qbtn qbtn-teal" onclick="copyLockUid()">📋 Copy My Telegram ID</button></div>
+      </div>
+      <button type="button" class="btn-primary btn-teal" style="margin-top:0;" onclick="boot(APP.currentSite || '')">↻ Retry Access</button>
+    </div>
+  </div>
+
   <div class="hdr">
     <div class="hdr-row">
       <div>
@@ -135,6 +159,7 @@
     <div class="hdr-meta">
       <span id="datePill" class="h-pill">📅 ...</span>
       <button id="gpsCheckBtn" type="button" class="h-pill h-btn" onclick="doStaffGpsCheckIn()">📍 Check-In</button>
+      <span id="syncPill" class="h-pill sync-pill">⚡ Syncing...</span>
     </div>
   </div>
 
@@ -358,6 +383,7 @@
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
+    const TG_INIT_DATA = (tg && tg.initData) ? String(tg.initData) : '';
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: '', first_name: 'Tester', last_name: '' };
     const UID = String(tgUser.id || '');
     const UNAME = [tgUser.first_name || '', tgUser.last_name || ''].join(' ').trim() || 'Site User';
@@ -369,13 +395,114 @@
       tasks: [], // [{ boqId, open, todayQty, qcStatus, materialsUsed:[{material,qty,isExtra}], requests:[{material,qty,unit,supplier,remark}], labor:[{id,workUnit,otHours,borrowUsd}], issuesArr:[], issuesNote:'', note:'', photos:[], workerSearch:'' }]
       stockFilter: 'all', stockMode: 'in', slipPhoto: '', tktPhoto: '', ticketKind: 'defect',
       inboxMode: 'review', inboxSite: 'Site A', openInboxTasks: {},
+      _lastBootRaw: null, _bootSeq: 0,
     };
 
     function haptic(t) { try { if (tg && tg.HapticFeedback) { if (t === 'ok') tg.HapticFeedback.notificationOccurred('success'); else tg.HapticFeedback.impactOccurred('light'); } } catch (e) {} }
     function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function showToast(msg, ms) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(window._tT); window._tT = setTimeout(function () { el.style.display = 'none'; }, ms || 3400); }
-    async function apiGet(p) { const qs = Object.keys(p).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); }).join('&'); return await (await fetch(API_URL + '?' + qs)).json(); }
-    async function apiPost(b) { return await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })).json(); }
+
+    // v9.5: Automatically attach Telegram initData on every GET & POST request
+    async function apiGet(p) {
+      const params = Object.assign({}, p, TG_INIT_DATA ? { initData: TG_INIT_DATA } : {});
+      const qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+      const res = await (await fetch(API_URL + '?' + qs)).json();
+      if (res && res.authError) showAccessLock(res);
+      return res;
+    }
+    async function apiPost(b) {
+      const body = Object.assign({}, b, TG_INIT_DATA ? { initData: TG_INIT_DATA } : {});
+      const res = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+      if (res && res.authError) showAccessLock(res);
+      return res;
+    }
+
+    // v9.5: Local Boot Cache (Instant < 0.3s open)
+    function bootCacheKey(siteCode) { return 'dacmep_v95_boot_' + (UID || 'anon') + '_' + (siteCode || 'default'); }
+    function lastSiteKey() { return 'dacmep_v95_last_site_' + (UID || 'anon'); }
+    function saveBootCache(d) {
+      try {
+        if (!d || !d.ok || !d.currentSite) return;
+        APP._lastBootRaw = d;
+        const payload = JSON.stringify({ ts: Date.now(), data: d });
+        localStorage.setItem(bootCacheKey(d.currentSite), payload);
+        localStorage.setItem(bootCacheKey('default'), payload);
+        localStorage.setItem(lastSiteKey(), d.currentSite);
+      } catch (e) {}
+    }
+    function readBootCache(siteOpt) {
+      try {
+        const target = siteOpt || localStorage.getItem(lastSiteKey()) || 'default';
+        const raw = localStorage.getItem(bootCacheKey(target)) || (!siteOpt ? localStorage.getItem(bootCacheKey('default')) : null);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (!obj || !obj.data || !obj.data.ok) return null;
+        // Expire local cache after 24 hours
+        if (Date.now() - (obj.ts || 0) > 86400000) return null;
+        return obj.data;
+      } catch (e) { return null; }
+    }
+    function clearAllBootCaches() {
+      try {
+        Object.keys(localStorage).forEach(function (k) {
+          if (k.indexOf('dacmep_v95_boot_') === 0 || k.indexOf('dacmep_v95_last_site_') === 0) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+    }
+    function patchBootCache(mutator) {
+      try {
+        if (!APP._lastBootRaw) return;
+        mutator(APP._lastBootRaw);
+        saveBootCache(APP._lastBootRaw);
+      } catch (e) {}
+    }
+    function setSyncPill(txt, isLive) {
+      const el = document.getElementById('syncPill');
+      if (!el) return;
+      el.textContent = txt;
+      el.classList.toggle('live', Boolean(isLive));
+    }
+
+    // v9.5: 3-Layer Access Lock Overlay
+    function showAccessLock(res) {
+      clearAllBootCaches();
+      const ov = document.getElementById('accessLockOverlay');
+      const title = document.getElementById('lockTitle');
+      const msg = document.getElementById('lockMsg');
+      const idBox = document.getElementById('lockIdBox');
+      const uidVal = document.getElementById('lockUidVal');
+      const code = (res && res.code) || 'LOCKED';
+      if (code === 'NOT_WHITELISTED') {
+        title.textContent = 'Account Not Authorized';
+        msg.textContent = 'Your Telegram account is not listed in the DACMEP Roles sheet yet. Send your Telegram ID below to your Manager or Admin to request access.';
+        const showUid = (res && res.uid) || UID;
+        if (showUid) { uidVal.textContent = showUid; idBox.classList.remove('hidden'); }
+        else idBox.classList.add('hidden');
+      } else if (code === 'SESSION_EXPIRED' || code === 'INVALID_SIGNATURE') {
+        title.textContent = 'Telegram Session Required';
+        msg.textContent = (res && res.error) || 'Please close this window and reopen DACMEP Site Hub directly from @DACMEP_Bot.';
+        idBox.classList.add('hidden');
+      } else {
+        title.textContent = 'Open Inside Telegram Only';
+        msg.textContent = (res && res.error) || 'Forwarded links cannot be opened in a regular browser. Please open DACMEP Site Hub from @DACMEP_Bot on Telegram.';
+        idBox.classList.add('hidden');
+      }
+      ov.classList.remove('hidden');
+      setSyncPill('🔒 Locked', false);
+    }
+    function hideAccessLock() {
+      const ov = document.getElementById('accessLockOverlay');
+      if (ov) ov.classList.add('hidden');
+    }
+    function copyLockUid() {
+      const txt = (document.getElementById('lockUidVal').textContent || '').trim();
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { haptic('ok'); showToast('📋 Copied Telegram ID: ' + txt); }).catch(function () { showToast('ID: ' + txt); });
+      } else {
+        showToast('Your Telegram ID: ' + txt);
+      }
+    }
 
     function openTab(id) {
       haptic('tap');
@@ -386,47 +513,80 @@
       if (id === 'inbox') { if (APP.inboxMode === 'hq') loadHqBrief(); else loadManagerInbox(APP.inboxSite || APP.currentSite); }
     }
 
+    function applyBootData(d, isFromCache) {
+      hideAccessLock();
+      APP.date = d.date; APP.currentSite = d.currentSite; APP.inboxSite = d.currentSite;
+      APP.sites = d.sites || []; APP.allSiteCodes = d.allSiteCodes || APP.sites.map(function (s) { return s.code; });
+      APP.boqItems = d.boqItems || []; APP.workers = d.workers || [];
+      APP.stock = d.stock || []; APP.pendingRequests = d.pendingRequests || []; APP.openTickets = d.openTickets || [];
+      APP.todayTasks = d.todayTasks || []; APP.reportAlert = d.reportAlert || null;
+      APP.lockedSite = (d.user && d.user.lockedSite) || '';
+      APP.isManager = Boolean(d.user && d.user.isManager);
+      APP.isSiteMgr = Boolean(d.user && d.user.isSiteMgr);
+      APP.isHq = Boolean(d.user && d.user.isHq);
+
+      document.getElementById('companyTitle').textContent = 'DACMEP Site Hub';
+      document.getElementById('userSub').textContent = (d.company || 'DACMEP Construction Co., Ltd.') + ' • ' + (d.user ? d.user.name : UNAME);
+      document.getElementById('datePill').textContent = '📅 ' + APP.date;
+
+      const gpsBtn = document.getElementById('gpsCheckBtn');
+      if (d.gpsStatus) { gpsBtn.textContent = '📍 ' + d.gpsStatus; gpsBtn.classList.toggle('ok', d.gpsStatus.indexOf('On-Site') !== -1); }
+      else { gpsBtn.textContent = '📍 Check-In'; gpsBtn.classList.remove('ok'); }
+
+      const sc = document.getElementById('siteControl');
+      if (APP.lockedSite) sc.innerHTML = '<span class="h-pill">🔒 ' + esc(APP.lockedSite) + '</span>';
+      else sc.innerHTML = '<select class="site-sel" onchange="boot(this.value)">' + APP.sites.map(function (s) { return '<option value="' + esc(s.code) + '"' + (s.code === APP.currentSite ? ' selected' : '') + '>' + esc(s.code) + '</option>'; }).join('') + '</select>';
+
+      document.getElementById('tab-inbox').classList.toggle('hidden', !APP.isManager);
+      document.getElementById('inboxModeToggle').classList.toggle('hidden', !APP.isHq);
+
+      renderEngBanner(); initTaskCards(); renderStockAll(); renderTicketsAll(); renderSinglePhotoStrips();
+
+      if (!APP.booted) {
+        APP.booted = true;
+        const roles = (d.user && d.user.roles) || [];
+        if (APP.isManager) openTab('inbox');
+        else if (roles.indexOf('STOREKEEPER') !== -1) openTab('stock');
+        else if (roles.indexOf('SAFETY') !== -1 || roles.indexOf('QC') !== -1) openTab('tkt');
+        else openTab('eng');
+      } else if (!isFromCache && document.getElementById('pane-inbox').classList.contains('active')) {
+        if (APP.inboxMode === 'hq') loadHqBrief();
+        else loadManagerInbox(APP.inboxSite || APP.currentSite);
+      }
+    }
+
     async function boot(siteOpt) {
-      if (!API_URL || API_URL.indexOf('https://') !== 0) { document.getElementById('userSub').textContent = '⚠️ Paste your /exec URL into API_URL in index.html'; return; }
+      if (!API_URL || API_URL.indexOf('https://') !== 0) { document.getElementById('userSub').textContent = '⚠️ Paste your /exec URL into API_URL in index.html'; setSyncPill('⚠️ Setup', false); return; }
+      const seq = ++APP._bootSeq;
+
+      // 1. Instant Cache-First Open (< 0.3s)
+      const cached = readBootCache(siteOpt || '');
+      if (cached) {
+        applyBootData(cached, true);
+        setSyncPill('⚡ Syncing...', false);
+      } else {
+        setSyncPill('↻ Loading...', false);
+      }
+
+      // 2. Quiet Background Live Sync (verifies 3-Layer Access Lock + refreshes data)
       try {
         const d = await apiGet({ api: 'boot', uid: UID, uname: UNAME, site: siteOpt || '' });
-        if (!d || !d.ok) { showToast('⚠️ ' + ((d && d.error) || 'Load error')); return; }
-        APP.date = d.date; APP.currentSite = d.currentSite; APP.inboxSite = d.currentSite;
-        APP.sites = d.sites || []; APP.allSiteCodes = d.allSiteCodes || APP.sites.map(function (s) { return s.code; });
-        APP.boqItems = d.boqItems || []; APP.workers = d.workers || [];
-        APP.stock = d.stock || []; APP.pendingRequests = d.pendingRequests || []; APP.openTickets = d.openTickets || [];
-        APP.todayTasks = d.todayTasks || []; APP.reportAlert = d.reportAlert || null;
-        APP.lockedSite = (d.user && d.user.lockedSite) || '';
-        APP.isManager = Boolean(d.user && d.user.isManager);
-        APP.isSiteMgr = Boolean(d.user && d.user.isSiteMgr);
-        APP.isHq = Boolean(d.user && d.user.isHq);
-
-        document.getElementById('companyTitle').textContent = 'DACMEP Site Hub';
-        document.getElementById('userSub').textContent = (d.company || 'DACMEP Construction Co., Ltd.') + ' • ' + (d.user ? d.user.name : UNAME);
-        document.getElementById('datePill').textContent = '📅 ' + APP.date;
-
-        const gpsBtn = document.getElementById('gpsCheckBtn');
-        if (d.gpsStatus) { gpsBtn.textContent = '📍 ' + d.gpsStatus; gpsBtn.classList.toggle('ok', d.gpsStatus.indexOf('On-Site') !== -1); }
-        else { gpsBtn.textContent = '📍 Check-In'; gpsBtn.classList.remove('ok'); }
-
-        const sc = document.getElementById('siteControl');
-        if (APP.lockedSite) sc.innerHTML = '<span class="h-pill">🔒 ' + esc(APP.lockedSite) + '</span>';
-        else sc.innerHTML = '<select class="site-sel" onchange="boot(this.value)">' + APP.sites.map(function (s) { return '<option value="' + esc(s.code) + '"' + (s.code === APP.currentSite ? ' selected' : '') + '>' + esc(s.code) + '</option>'; }).join('') + '</select>';
-
-        document.getElementById('tab-inbox').classList.toggle('hidden', !APP.isManager);
-        document.getElementById('inboxModeToggle').classList.toggle('hidden', !APP.isHq);
-
-        renderEngBanner(); initTaskCards(); renderStockAll(); renderTicketsAll(); renderSinglePhotoStrips();
-
-        if (!APP.booted) {
-          APP.booted = true;
-          const roles = (d.user && d.user.roles) || [];
-          if (APP.isManager) openTab('inbox');
-          else if (roles.indexOf('STOREKEEPER') !== -1) openTab('stock');
-          else if (roles.indexOf('SAFETY') !== -1 || roles.indexOf('QC') !== -1) openTab('tkt');
-          else openTab('eng');
+        if (seq !== APP._bootSeq) return; // Ignore stale response if user switched sites
+        if (d && d.authError) return; // Lock overlay already shown & cache cleared
+        if (!d || !d.ok) {
+          setSyncPill(cached ? '⚡ Offline Cache' : '⚠️ Error', false);
+          showToast('⚠️ ' + ((d && d.error) || 'Load error'));
+          return;
         }
-      } catch (e) { showToast('⚠️ Network error: ' + e.message); }
+        saveBootCache(d);
+        applyBootData(d, false);
+        const lockTag = (d.security && d.security.lockActive) ? '🔒 Live' : '✓ Live';
+        setSyncPill(lockTag, true);
+      } catch (e) {
+        if (seq !== APP._bootSeq) return;
+        setSyncPill(cached ? '⚡ Offline Cache' : '⚠️ Offline', false);
+        showToast(cached ? '⚠️ Offline — showing cached data' : ('⚠️ Network error: ' + e.message));
+      }
     }
 
     function doStaffGpsCheckIn() {
@@ -435,7 +595,7 @@
       navigator.geolocation.getCurrentPosition(async function (pos) {
         try {
           const r = await apiPost({ api: 'staff_gps_checkin', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, lat: pos.coords.latitude, lng: pos.coords.longitude });
-          if (r && r.ok) { haptic('ok'); showToast(r.message); btn.textContent = '📍 ' + r.gpsStatus; btn.classList.toggle('ok', r.gpsStatus.indexOf('On-Site') !== -1); }
+          if (r && r.ok) { haptic('ok'); showToast(r.message); btn.textContent = '📍 ' + r.gpsStatus; btn.classList.toggle('ok', r.gpsStatus.indexOf('On-Site') !== -1); patchBootCache(function (c) { c.gpsStatus = r.gpsStatus; }); }
           else showToast('⚠️ ' + ((r && r.message) || 'Check-in failed'));
         } catch (e) { showToast('⚠️ ' + e.message); }
       }, function (err) { btn.textContent = '📍 Check-In'; showToast('⚠️ Allow location permission to check in.'); }, { enableHighAccuracy: true, timeout: 10000 });
@@ -951,6 +1111,12 @@
             APP.todayTasks = r.todayTasks;
             APP.tasks = serverTasksToEditable(r.todayTasks, false);
           }
+          patchBootCache(function (c) {
+            if (r.boqItems) c.boqItems = r.boqItems;
+            if (r.pendingRequests) c.pendingRequests = r.pendingRequests;
+            if (r.reportAlert !== undefined) c.reportAlert = r.reportAlert;
+            if (Array.isArray(r.todayTasks)) c.todayTasks = r.todayTasks;
+          });
           renderEngBanner();
           renderTaskCards();
         } else showToast('⚠️ ' + ((r && r.message) || 'Submit error'));
@@ -1019,7 +1185,7 @@
     async function stockReqAct(prId, action) {
       try {
         const r = await apiPost({ api: 'stock_check_action', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, prId: prId, action: action });
-        if (r && r.ok) { haptic('ok'); showToast(r.message, 3500); if (r.stock) APP.stock = r.stock; if (r.pendingRequests) APP.pendingRequests = r.pendingRequests; renderStockAll(); }
+        if (r && r.ok) { haptic('ok'); showToast(r.message, 3500); if (r.stock) APP.stock = r.stock; if (r.pendingRequests) APP.pendingRequests = r.pendingRequests; patchBootCache(function (c) { if (r.stock) c.stock = r.stock; if (r.pendingRequests) c.pendingRequests = r.pendingRequests; }); renderStockAll(); }
         else showToast('⚠️ ' + ((r && r.message) || 'Error'));
       } catch (e) { showToast('⚠️ ' + e.message); }
     }
@@ -1028,7 +1194,7 @@
       try {
         const target = APP.stockMode === 'transfer' ? document.getElementById('stkToSite').value : document.getElementById('stkTarget').value;
         const r = await apiPost({ api: 'stock_movement_v9', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, mode: APP.stockMode, material: document.getElementById('stkMat').value, qty: document.getElementById('stkQty').value, target: target, unitPrice: document.getElementById('stkPoPrice').value, remark: document.getElementById('stkRemark').value, photoBase64: APP.slipPhoto });
-        if (r && r.ok) { haptic('ok'); showToast(r.message, 3500); document.getElementById('stkQty').value = ''; APP.slipPhoto = ''; renderSinglePhotoStrips(); if (r.stock) APP.stock = r.stock; if (r.pendingRequests) APP.pendingRequests = r.pendingRequests; renderStockAll(); }
+        if (r && r.ok) { haptic('ok'); showToast(r.message, 3500); document.getElementById('stkQty').value = ''; APP.slipPhoto = ''; renderSinglePhotoStrips(); if (r.stock) APP.stock = r.stock; if (r.pendingRequests) APP.pendingRequests = r.pendingRequests; patchBootCache(function (c) { if (r.stock) c.stock = r.stock; if (r.pendingRequests) c.pendingRequests = r.pendingRequests; }); renderStockAll(); }
         else showToast('⚠️ ' + ((r && r.message) || 'Error'));
       } catch (e) { showToast('⚠️ ' + e.message); }
       btn.disabled = false;
@@ -1059,7 +1225,7 @@
       const btn = document.getElementById('btnSaveTkt'); btn.disabled = true;
       try {
         const r = await apiPost({ api: 'save_ticket', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, kind: APP.ticketKind, boqId: document.getElementById('tktBoq').value, team: document.getElementById('tktTeam').value, detail: document.getElementById('tktDetail').value, photoBase64: APP.tktPhoto });
-        if (r && r.ok) { haptic('ok'); showToast(r.message); document.getElementById('tktDetail').value = ''; APP.tktPhoto = ''; renderSinglePhotoStrips(); if (r.openTickets) { APP.openTickets = r.openTickets; renderTicketsAll(); } }
+        if (r && r.ok) { haptic('ok'); showToast(r.message); document.getElementById('tktDetail').value = ''; APP.tktPhoto = ''; renderSinglePhotoStrips(); if (r.openTickets) { APP.openTickets = r.openTickets; patchBootCache(function (c) { c.openTickets = r.openTickets; }); renderTicketsAll(); } }
         else showToast('⚠️ ' + ((r && r.message) || 'Error'));
       } catch (e) { showToast('⚠️ ' + e.message); }
       btn.disabled = false;
@@ -1067,7 +1233,7 @@
     async function closeTicket(kind, id) {
       try {
         const r = await apiPost({ api: 'close_ticket', uid: UID, actor: UNAME, site: APP.currentSite, date: APP.date, kind: kind, id: id });
-        if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.openTickets) { APP.openTickets = r.openTickets; renderTicketsAll(); } }
+        if (r && r.ok) { haptic('ok'); showToast(r.message); if (r.openTickets) { APP.openTickets = r.openTickets; patchBootCache(function (c) { c.openTickets = r.openTickets; }); renderTicketsAll(); } }
       } catch (e) { showToast('⚠️ ' + e.message); }
     }
 

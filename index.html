@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>DACMEP Site Hub v9.5</title>
+  <title>DACMEP Site Hub v10 — Executive Construction OS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -14,7 +15,99 @@
       --red:#dc2626; --red-soft:#fef2f2; --green:#059669;
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; background:var(--bg); color:var(--navy); font-family:"Inter","Battambang",-apple-system,sans-serif; padding-bottom:88px; }
+    /* ==================== v10.0 CAMBO-BIM EXECUTIVE SHELL ==================== */
+    body { margin:0; background:#f1f5f9; color:var(--navy); font-family:"Inter","Battambang",-apple-system,sans-serif; padding-bottom:84px; }
+    .app-shell { display:flex; min-height:100vh; }
+    /* Desktop Dark-Navy Sidebar */
+    .sidebar { display:none; }
+    .main-col { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .hdr { position:sticky; top:0; z-index:25; background:linear-gradient(135deg,#0b1220 0%,#0f172a 58%,#115e59 100%); color:#fff; padding:11px 14px 10px; box-shadow:0 4px 14px rgba(15,23,42,0.16); }
+    .live-dot { display:inline-block; width:7px; height:7px; border-radius:99px; background:#34d399; box-shadow:0 0 0 3px rgba(52,211,153,0.25); margin-right:5px; }
+
+    /* Executive Dashboard Grids */
+    .exec-kpi4 { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:10px; }
+    .ekpi { background:#fff; border:1px solid #dbe2ea; border-top:3px solid var(--teal); border-radius:12px; padding:11px 12px; box-shadow:0 2px 6px rgba(15,23,42,0.04); }
+    .ekpi.e-blue { border-top-color:#2563eb; } .ekpi.e-amber { border-top-color:#d97706; } .ekpi.e-red { border-top-color:#dc2626; } .ekpi.e-green { border-top-color:#059669; }
+    .ekpi-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.45px; color:#64748b; display:flex; justify-content:space-between; align-items:center; }
+    .ekpi-val { font-size:21px; font-weight:700; color:#0f172a; margin:4px 0 2px; letter-spacing:-0.3px; }
+    .ekpi-sub { font-size:11px; color:#475569; font-weight:600; }
+
+    .dash-grid2 { display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:10px; }
+    .chart-box { position:relative; height:230px; width:100%; }
+    .chart-box-sm { position:relative; height:210px; width:100%; }
+    .evm-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0; }
+    .evm-cell { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 7px; text-align:center; }
+    .evm-cell .ek { font-size:9.5px; color:#64748b; font-weight:700; text-transform:uppercase; }
+    .evm-cell .ev { font-size:13px; font-weight:700; color:#0f172a; margin-top:2px; }
+
+    /* Division Progress Bars */
+    .div-row { margin-bottom:9px; }
+    .div-row:last-child { margin-bottom:0; }
+    .div-top { display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:4px; }
+    .div-track { height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; position:relative; }
+    .div-fill { height:100%; background:linear-gradient(90deg,#0f766e,#14b8a6); border-radius:99px; transition:width .35s ease; }
+    .div-fill.warn { background:linear-gradient(90deg,#d97706,#f59e0b); }
+    .div-fill.over { background:linear-gradient(90deg,#dc2626,#ef4444); }
+
+    /* Recent Photos Strip */
+    .photo-rail { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+    .photo-card { min-width:130px; max-width:130px; border:1px solid #dbe2ea; border-radius:10px; overflow:hidden; background:#fff; text-decoration:none; color:var(--navy); flex-shrink:0; }
+    .photo-card .pt { height:74px; background:linear-gradient(135deg,#0f172a,#134e4a); color:#99f6e4; display:flex; align-items:center; justify-content:center; font-size:22px; }
+    .photo-card .pb { padding:6px 7px; font-size:10.5px; }
+
+    /* WBS & Gantt Schedule */
+    .wbs-grp { background:#fff; border:1px solid #dbe2ea; border-radius:11px; margin-bottom:9px; overflow:hidden; }
+    .wbs-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; background:#f8fafc; cursor:pointer; border-bottom:1px solid #e2e8f0; }
+    .wbs-body { padding:6px 10px 10px; }
+    .gantt-wrap { overflow-x:auto; border:1px solid #cbd5e1; border-radius:10px; background:#fff; }
+    .gantt-tbl { width:100%; min-width:680px; border-collapse:collapse; font-size:11.5px; }
+    .gantt-tbl th { background:#0f172a; color:#e2e8f0; padding:8px; text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:0.4px; }
+    .gantt-tbl td { padding:7px 8px; border-bottom:1px solid #e2e8f0; vertical-align:middle; }
+    .gantt-lane { position:relative; height:22px; background:#f1f5f9; border-radius:6px; overflow:hidden; }
+    .gantt-bar { position:absolute; top:3px; bottom:3px; border-radius:5px; background:#94a3b8; overflow:hidden; min-width:6px; }
+    .gantt-bar-fill { height:100%; background:#0d9488; }
+    .gantt-bar.warn .gantt-bar-fill { background:#f59e0b; }
+    .gantt-bar.over .gantt-bar-fill { background:#ef4444; }
+    .gantt-today { position:absolute; top:0; bottom:0; width:2px; background:#dc2626; z-index:2; }
+
+    /* Inline PDF Viewer Modal */
+    .pdf-modal { max-width:920px; width:96%; height:86vh; max-height:86vh; display:flex; flex-direction:column; padding:12px; }
+    .pdf-frame { flex:1; width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; }
+
+    /* Mobile 6-Tab Bottom Nav */
+    .tabs { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; background:#0f172a; border-top:1px solid #1e293b; padding-bottom:env(safe-area-inset-bottom,0px); box-shadow:0 -4px 14px rgba(15,23,42,0.18); }
+    .tab { flex:1; border:0; background:transparent; padding:7px 1px 8px; font-size:9.5px; font-weight:700; color:#94a3b8; cursor:pointer; }
+    .tab.active { color:#5eead4; border-top:2.5px solid #14b8a6; background:rgba(20,184,166,0.1); }
+    .tab span { display:block; font-size:15px; margin-bottom:2px; }
+
+    /* Desktop / Tablet Executive Layout (>= 860px) */
+    @media (min-width: 860px) {
+      body { padding-bottom:24px; }
+      .sidebar {
+        display:flex; flex-direction:column; width:246px; flex-shrink:0;
+        background:linear-gradient(180deg,#09101d 0%,#0f172a 65%,#111e2e 100%);
+        color:#e2e8f0; position:sticky; top:0; height:100vh; padding:16px 12px;
+        border-right:1px solid #1e293b; box-shadow:4px 0 18px rgba(15,23,42,0.12);
+      }
+      .sb-brand { display:flex; align-items:center; gap:10px; padding:4px 6px 14px; border-bottom:1px solid rgba(148,163,184,0.18); }
+      .sb-logo { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#0d9488,#2563eb); display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:15px; flex-shrink:0; }
+      .sb-sec { font-size:10px; font-weight:700; color:#64748b; letter-spacing:0.8px; text-transform:uppercase; margin:14px 8px 6px; }
+      .sb-item { display:flex; align-items:center; gap:10px; width:100%; border:0; background:transparent; color:#cbd5e1; padding:9px 11px; border-radius:9px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:left; margin-bottom:3px; transition:all .15s; }
+      .sb-item:hover { background:rgba(255,255,255,0.07); color:#fff; }
+      .sb-item.active { background:linear-gradient(90deg,rgba(13,148,136,0.28),rgba(37,99,235,0.16)); color:#5eead4; border-left:3px solid #14b8a6; }
+      .sb-foot { margin-top:auto; padding-top:12px; border-top:1px solid rgba(148,163,184,0.18); font-size:11px; color:#94a3b8; }
+      .tabs { display:none !important; }
+      .hdr { background:#fff; color:var(--navy); border-bottom:1px solid #dbe2ea; box-shadow:0 1px 4px rgba(15,23,42,0.04); padding:12px 22px; display:flex; justify-content:space-between; align-items:center; }
+      .hdr .sub { color:#64748b; }
+      .hdr .h-pill { background:#f1f5f9; color:#0f172a; border-color:#cbd5e1; }
+      .hdr .h-btn { background:#0f766e; color:#fff; border-color:#0f766e; }
+      .hdr .sync-pill.live { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+      .hdr .site-sel { background:#f8fafc; color:#0f172a; border-color:#cbd5e1; }
+      .hdr-meta { margin-top:0; }
+      .wrap { padding:18px 24px; max-width:1360px; width:100%; margin:0 auto; }
+      .exec-kpi4 { grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
+      .dash-grid2 { grid-template-columns:1.55fr 1fr; gap:14px; margin-bottom:14px; }
+    }
     /* Executive Navy Header */
     .hdr { position:sticky; top:0; z-index:25; background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); color:#fff; padding:11px 14px 10px; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
     .hdr-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -148,22 +241,106 @@
     </div>
   </div>
 
-  <div class="hdr">
-    <div class="hdr-row">
-      <div>
-        <div id="companyTitle" class="brand">DACMEP Site Hub</div>
-        <div id="userSub" class="sub">DACMEP Construction Co., Ltd. • Loading...</div>
+  <div class="app-shell">
+    <!-- Desktop Executive Dark-Navy Sidebar -->
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">D</div>
+        <div style="min-width:0;">
+          <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">DACMEP Site Hub</div>
+          <div style="font-size:10.5px;color:#5eead4;"><span class="live-dot"></span>Live from Google Sheet</div>
+        </div>
       </div>
-      <div id="siteControl"></div>
-    </div>
-    <div class="hdr-meta">
-      <span id="datePill" class="h-pill">📅 ...</span>
-      <button id="gpsCheckBtn" type="button" class="h-pill h-btn" onclick="doStaffGpsCheckIn()">📍 Check-In</button>
-      <span id="syncPill" class="h-pill sync-pill">⚡ Syncing...</span>
-    </div>
-  </div>
 
-  <div class="wrap">
+      <div class="sb-sec">Executive Overview</div>
+      <button id="sb-dash" type="button" class="sb-item" onclick="openTab('dash')"><span>📊</span>Dashboard &amp; S-Curve</button>
+      <button id="sb-gantt" type="button" class="sb-item" onclick="openTab('gantt')"><span>📅</span>WBS &amp; Gantt Schedule</button>
+      <button id="sb-inbox" type="button" class="sb-item hidden" onclick="openTab('inbox')"><span>📥</span>Reports &amp; Approvals</button>
+
+      <div class="sb-sec">Site Field Operations</div>
+      <button id="sb-eng" type="button" class="sb-item" onclick="openTab('eng')"><span>👷</span>Engineering Daily Log</button>
+      <button id="sb-stock" type="button" class="sb-item" onclick="openTab('stock')"><span>🧱</span>Stock Control (6-Flow)</button>
+      <button id="sb-tkt" type="button" class="sb-item" onclick="openTab('tkt')"><span>🚨</span>Quality &amp; Safety</button>
+
+      <div class="sb-foot">
+        <div id="sbUserName" style="font-weight:700;color:#fff;margin-bottom:2px;">DACMEP Staff</div>
+        <div id="sbUserRole" style="font-size:10.5px;color:#94a3b8;">v10.0 • 3-Layer Lock</div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <div class="hdr">
+        <div class="hdr-row">
+          <div>
+            <div id="companyTitle" class="brand">DACMEP Site Hub</div>
+            <div id="userSub" class="sub">DACMEP Construction Co., Ltd. • Loading...</div>
+          </div>
+          <div id="siteControl"></div>
+        </div>
+        <div class="hdr-meta">
+          <span id="datePill" class="h-pill">📅 ...</span>
+          <button id="gpsCheckBtn" type="button" class="h-pill h-btn" onclick="doStaffGpsCheckIn()">📍 Check-In</button>
+          <span id="syncPill" class="h-pill sync-pill">⚡ Syncing...</span>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <!-- ==================== TAB 0: EXECUTIVE DASHBOARD (S-CURVE + COST + KPIs) ==================== -->
+        <div id="pane-dash" class="pane">
+          <div id="dashSitePills" class="site-pills"></div>
+          <div id="dashKpiRow" class="exec-kpi4">
+            <div class="ekpi"><div class="ekpi-lbl">Project Progress</div><div class="ekpi-val">...</div><div class="ekpi-sub">Loading live BOQ...</div></div>
+            <div class="ekpi e-blue"><div class="ekpi-lbl">Active Crew</div><div class="ekpi-val">...</div><div class="ekpi-sub">Loading attendance...</div></div>
+            <div class="ekpi e-amber"><div class="ekpi-lbl">Stock &amp; PRs</div><div class="ekpi-val">...</div><div class="ekpi-sub">Loading cost...</div></div>
+            <div class="ekpi e-green"><div class="ekpi-lbl">Quality &amp; Safety</div><div class="ekpi-val">...</div><div class="ekpi-sub">Checking alerts...</div></div>
+          </div>
+
+          <div class="dash-grid2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-hdr">
+                <span>Construction S-Curve (Planned vs Actual %)</span>
+                <span id="dashSpiPill" class="pill pill-teal">SPI 1.00</span>
+              </div>
+              <div class="chart-box"><canvas id="sCurveCanvas"></canvas></div>
+              <div id="dashEvmBar" class="evm-bar"></div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-hdr">
+                <span>Cost &amp; Inventory Breakdown</span>
+                <span id="dashCostTotal" class="pill pill-blue">$0</span>
+              </div>
+              <div class="chart-box-sm"><canvas id="costDonutCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="dash-grid2">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-hdr"><span>WBS Division Progress</span><button type="button" class="qbtn-sm" onclick="openTab('gantt')">Open Gantt →</button></div>
+              <div id="dashDivBars"><div style="font-size:12px;color:var(--muted);">Loading WBS divisions...</div></div>
+            </div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-hdr"><span>Recent Site Photos &amp; Reports</span><button type="button" class="qbtn-sm" onclick="openTab('inbox');setInboxMode('archive')">PDF Archive →</button></div>
+              <div id="dashPhotoRail" class="photo-rail"></div>
+              <div class="divider"></div>
+              <div id="dashRecentReports"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 0B: WBS & GANTT SCHEDULE ==================== -->
+        <div id="pane-gantt" class="pane">
+          <div class="card" style="padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="seg" style="width:240px;">
+                <button id="gmWbsBtn" type="button" class="on-dark" onclick="setGanttView('wbs')">WBS Groups</button>
+                <button id="gmChartBtn" type="button" onclick="setGanttView('gantt')">Gantt Timeline</button>
+              </div>
+              <input id="ganttSearch" class="inp" style="flex:1;min-width:160px;max-width:300px;padding:6px 9px;font-size:12px;" placeholder="🔍 Filter BOQ task or zone..." oninput="renderGanttAndWbs()" />
+            </div>
+          </div>
+          <div id="wbsGroupsBox"></div>
+          <div id="ganttChartBox" class="hidden"></div>
+        </div>
     <!-- ==================== TAB 1: ENGINEERING (TASK-BY-TASK) ==================== -->
     <div id="pane-eng" class="pane">
       <div id="engReportBanner"></div>
@@ -278,15 +455,35 @@
     <div id="pane-inbox" class="pane">
       <div id="inboxModeToggle" class="seg" style="margin-bottom:9px;">
         <button id="inbModeRev" class="on-dark" onclick="setInboxMode('review')">Site Review</button>
+        <button id="inbModeArch" onclick="setInboxMode('archive')">📄 PDF Archive</button>
         <button id="inbModeHq" onclick="setInboxMode('hq')">HQ &amp; GM Brief</button>
       </div>
       <div id="inboxReviewView">
         <div id="inboxSitePills" class="site-pills"></div>
         <div id="inboxBody"><div class="card">Loading Inbox...</div></div>
       </div>
+      <div id="inboxArchiveView" class="hidden">
+        <div id="archiveBody"><div class="card">Loading Daily Reports PDF Archive...</div></div>
+      </div>
       <div id="inboxHqView" class="hidden">
         <div id="hqBody"><div class="card">Loading HQ Brief...</div></div>
       </div>
+    </div>
+  </div>
+    </div><!-- /.main-col -->
+  </div><!-- /.app-shell -->
+
+  <!-- Inline v27 PDF Viewer Modal -->
+  <div id="pdfModal" class="modal-bg hidden" style="align-items:center;" onclick="if(event.target===this)closePdfModal()">
+    <div class="modal pdf-modal">
+      <div class="card-hdr" style="font-size:13px;color:var(--navy);">
+        <span id="pdfModalTitle">📄 Daily Report PDF</span>
+        <div style="display:flex;gap:6px;">
+          <a id="pdfDriveLink" href="#" target="_blank" class="qbtn-sm" style="text-decoration:none;">Open in Drive ↗</a>
+          <button type="button" class="qbtn-sm" onclick="closePdfModal()">×</button>
+        </div>
+      </div>
+      <iframe id="pdfIframe" class="pdf-frame" src="about:blank"></iframe>
     </div>
   </div>
 
@@ -371,9 +568,11 @@
   <div id="toast" class="toast"></div>
 
   <div class="tabs">
-    <button id="tab-eng" class="tab active" onclick="openTab('eng')"><span>📐</span>Engineering</button>
+    <button id="tab-dash" class="tab" onclick="openTab('dash')"><span>📊</span>Dash</button>
+    <button id="tab-gantt" class="tab" onclick="openTab('gantt')"><span>📅</span>Gantt</button>
+    <button id="tab-eng" class="tab" onclick="openTab('eng')"><span>👷</span>Eng</button>
     <button id="tab-stock" class="tab" onclick="openTab('stock')"><span>🧱</span>Stock</button>
-    <button id="tab-tkt" class="tab" onclick="openTab('tkt')"><span>🚨</span>Tickets</button>
+    <button id="tab-tkt" class="tab" onclick="openTab('tkt')"><span>🚨</span>QC</button>
     <button id="tab-inbox" class="tab hidden" onclick="openTab('inbox')"><span>📥</span>Inbox</button>
   </div>
 
@@ -508,9 +707,19 @@
       haptic('tap');
       document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('active'); });
       document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
-      document.getElementById('pane-' + id).classList.add('active');
-      document.getElementById('tab-' + id).classList.add('active');
-      if (id === 'inbox') { if (APP.inboxMode === 'hq') loadHqBrief(); else loadManagerInbox(APP.inboxSite || APP.currentSite); }
+      document.querySelectorAll('.sb-item').forEach(function (b) { b.classList.remove('active'); });
+      const pane = document.getElementById('pane-' + id);
+      if (pane) pane.classList.add('active');
+      const tb = document.getElementById('tab-' + id);
+      if (tb) tb.classList.add('active');
+      const sb = document.getElementById('sb-' + id);
+      if (sb) sb.classList.add('active');
+      if (id === 'dash' || id === 'gantt') loadDashboardAnalytics(APP.currentSite);
+      if (id === 'inbox') {
+        if (APP.inboxMode === 'hq') loadHqBrief();
+        else if (APP.inboxMode === 'archive') renderReportsArchive();
+        else loadManagerInbox(APP.inboxSite || APP.currentSite);
+      }
     }
 
     function applyBootData(d, isFromCache) {
@@ -538,20 +747,32 @@
       else sc.innerHTML = '<select class="site-sel" onchange="boot(this.value)">' + APP.sites.map(function (s) { return '<option value="' + esc(s.code) + '"' + (s.code === APP.currentSite ? ' selected' : '') + '>' + esc(s.code) + '</option>'; }).join('') + '</select>';
 
       document.getElementById('tab-inbox').classList.toggle('hidden', !APP.isManager);
-      document.getElementById('inboxModeToggle').classList.toggle('hidden', !APP.isHq);
+      const sbInb = document.getElementById('sb-inbox');
+      if (sbInb) sbInb.classList.toggle('hidden', !APP.isManager);
+      const hqBtn = document.getElementById('inbModeHq');
+      if (hqBtn) hqBtn.classList.toggle('hidden', !APP.isHq);
+      const sbName = document.getElementById('sbUserName');
+      if (sbName) sbName.textContent = (d.user && d.user.name) || UNAME;
+      const sbRole = document.getElementById('sbUserRole');
+      if (sbRole) sbRole.textContent = ((d.user && d.user.roles && d.user.roles.length) ? d.user.roles.join(', ') : 'Site Staff') + ' • ' + APP.currentSite;
 
       renderEngBanner(); initTaskCards(); renderStockAll(); renderTicketsAll(); renderSinglePhotoStrips();
 
       if (!APP.booted) {
         APP.booted = true;
         const roles = (d.user && d.user.roles) || [];
-        if (APP.isManager) openTab('inbox');
+        if (APP.isManager) openTab('dash');
         else if (roles.indexOf('STOREKEEPER') !== -1) openTab('stock');
         else if (roles.indexOf('SAFETY') !== -1 || roles.indexOf('QC') !== -1) openTab('tkt');
-        else openTab('eng');
-      } else if (!isFromCache && document.getElementById('pane-inbox').classList.contains('active')) {
-        if (APP.inboxMode === 'hq') loadHqBrief();
-        else loadManagerInbox(APP.inboxSite || APP.currentSite);
+        else openTab('dash');
+      } else if (!isFromCache) {
+        if (document.getElementById('pane-dash').classList.contains('active') || document.getElementById('pane-gantt').classList.contains('active')) {
+          loadDashboardAnalytics(APP.currentSite);
+        } else if (document.getElementById('pane-inbox').classList.contains('active')) {
+          if (APP.inboxMode === 'hq') loadHqBrief();
+          else if (APP.inboxMode === 'archive') renderReportsArchive();
+          else loadManagerInbox(APP.inboxSite || APP.currentSite);
+        }
       }
     }
 
@@ -1241,10 +1462,14 @@
     function setInboxMode(m) {
       haptic('tap'); APP.inboxMode = m;
       document.getElementById('inbModeRev').className = m === 'review' ? 'on-dark' : '';
+      document.getElementById('inbModeArch').className = m === 'archive' ? 'on-dark' : '';
       document.getElementById('inbModeHq').className = m === 'hq' ? 'on-dark' : '';
       document.getElementById('inboxReviewView').classList.toggle('hidden', m !== 'review');
+      document.getElementById('inboxArchiveView').classList.toggle('hidden', m !== 'archive');
       document.getElementById('inboxHqView').classList.toggle('hidden', m !== 'hq');
-      if (m === 'hq') loadHqBrief(); else loadManagerInbox(APP.inboxSite || APP.currentSite);
+      if (m === 'hq') loadHqBrief();
+      else if (m === 'archive') { loadDashboardAnalytics(APP.currentSite, true); }
+      else loadManagerInbox(APP.inboxSite || APP.currentSite);
     }
     async function loadManagerInbox(siteCode) {
       APP.inboxSite = siteCode;
@@ -1401,6 +1626,257 @@
             (d.decisions || []).map(function (x, i) { return '<div class="list-row"><span><strong>' + (i + 1) + '.</strong> ' + esc(x) + '</span></div>'; }).join('') + '</div>' +
           '<button class="btn-primary btn-teal" onclick="setInboxMode(\'review\')">Open Manager Inbox (' + (t.waitingCount || 0) + ' Waiting) →</button>';
       } catch (e) { showToast('⚠️ ' + e.message); }
+    }
+
+
+    /* ==================== v10.0 EXECUTIVE DASHBOARD, S-CURVE, WBS/GANTT & PDF VIEWER ==================== */
+    let _dashData = null, _sCurveChart = null, _costChart = null, _ganttView = 'wbs', _openWbs = {};
+
+    function dashCacheKey(siteCode) { return 'dacmep_v10_dash_' + (UID || 'anon') + '_' + (siteCode || 'default'); }
+
+    async function loadDashboardAnalytics(siteCode, alsoRenderArchive) {
+      const target = siteCode || APP.currentSite || '';
+      // Instant local cache first
+      try {
+        const raw = localStorage.getItem(dashCacheKey(target));
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && obj.data && obj.data.ok && (Date.now() - (obj.ts || 0) < 86400000)) {
+            _dashData = obj.data;
+            renderExecutiveDashboard(_dashData);
+            renderGanttAndWbs();
+            if (alsoRenderArchive || APP.inboxMode === 'archive') renderReportsArchive();
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const d = await apiGet({ api: 'dashboard_analytics', uid: UID, site: target, date: APP.date });
+        if (!d || !d.ok) return;
+        _dashData = d;
+        try { localStorage.setItem(dashCacheKey(target), JSON.stringify({ ts: Date.now(), data: d })); } catch (e) {}
+        renderExecutiveDashboard(d);
+        renderGanttAndWbs();
+        if (alsoRenderArchive || APP.inboxMode === 'archive') renderReportsArchive();
+      } catch (e) {}
+    }
+
+    function renderExecutiveDashboard(d) {
+      if (!d) return;
+      const k = d.kpis || {};
+      // Site quick switcher pills on Dashboard
+      const pills = document.getElementById('dashSitePills');
+      if (pills && Array.isArray(d.overview) && d.overview.length > 1 && !APP.lockedSite) {
+        pills.innerHTML = d.overview.map(function (o) {
+          const dc = o.light === 'green' ? 'd-green' : (o.light === 'amber' ? 'd-amber' : 'd-red');
+          return '<button type="button" class="sp' + (o.code === d.site ? ' active' : '') + '" onclick="boot(\'' + esc(o.code) + '\')"><span class="dot ' + dc + '"></span>' + esc(o.code) + ' (' + o.actualPct + '%)</button>';
+        }).join('');
+      } else if (pills) { pills.innerHTML = ''; }
+
+      // 4 Executive KPI Cards
+      const spiOk = (k.spi || 1) >= 0.95;
+      const svStr = (k.sv >= 0 ? '+' : '') + (k.sv || 0) + '%';
+      document.getElementById('dashKpiRow').innerHTML =
+        '<div class="ekpi"><div class="ekpi-lbl"><span>Project Progress</span><span class="pill ' + (spiOk ? 'pill-teal' : 'pill-amber') + '">SPI ' + (k.spi || 1).toFixed(2) + '</span></div>' +
+          '<div class="ekpi-val">' + (k.actualPct || 0) + '%</div><div class="ekpi-sub">Plan ' + (k.planPct || 0) + '% (' + svStr + ') · ' + (k.boqActiveToday || 0) + '/' + (k.boqTotal || 0) + ' active</div></div>' +
+        '<div class="ekpi e-blue"><div class="ekpi-lbl"><span>Active Workforce</span><span class="pill pill-blue">' + (k.attendancePct || 0) + '%</span></div>' +
+          '<div class="ekpi-val">' + (k.crewPresent || 0) + ' <span style="font-size:13px;color:#64748b;font-weight:600;">/ ' + (k.crewTotal || 0) + '</span></div><div class="ekpi-sub">' + (k.otTotal || 0) + 'h OT · $' + (k.borrowSum || 0) + ' borrow</div></div>' +
+        '<div class="ekpi ' + (k.overBoqCount ? 'e-red' : 'e-amber') + '"><div class="ekpi-lbl"><span>Stock &amp; PR Value</span><span class="pill ' + (k.lowStockCount ? 'pill-red' : 'pill-teal') + '">' + (k.lowStockCount ? k.lowStockCount + ' LOW' : 'Stock OK') + '</span></div>' +
+          '<div class="ekpi-val">$' + Number(k.stockValueUsd || 0).toLocaleString() + '</div><div class="ekpi-sub">PRs: ' + (k.prPendingCount || 0) + ' pending ($' + Number(k.prPendingUsd || 0).toLocaleString() + ')</div></div>' +
+        '<div class="ekpi ' + (k.openTicketsCount ? 'e-red' : 'e-green') + '"><div class="ekpi-lbl"><span>Quality &amp; Safety</span><span class="pill ' + (k.overBoqCount ? 'pill-red' : 'pill-teal') + '">' + (k.overBoqCount ? k.overBoqCount + ' Over BOQ' : 'On BOQ ✓') + '</span></div>' +
+          '<div class="ekpi-val">' + (k.openTicketsCount || 0) + ' <span style="font-size:12px;color:#64748b;font-weight:600;">open</span></div><div class="ekpi-sub">GPS: ' + esc(k.gpsStatus || 'Not checked in') + '</div></div>';
+
+      // SPI & EVM bar
+      const spiPill = document.getElementById('dashSpiPill');
+      if (spiPill) {
+        spiPill.textContent = 'SPI ' + (k.spi || 1).toFixed(2) + (spiOk ? ' • On Track' : ' • Behind');
+        spiPill.className = 'pill ' + (spiOk ? 'pill-teal' : 'pill-amber');
+      }
+      document.getElementById('dashEvmBar').innerHTML =
+        '<div class="evm-cell"><div class="ek">Planned</div><div class="ev">' + (k.planPct || 0) + '%</div></div>' +
+        '<div class="evm-cell"><div class="ek">Actual</div><div class="ev" style="color:var(--teal);">' + (k.actualPct || 0) + '%</div></div>' +
+        '<div class="evm-cell"><div class="ek">Variance</div><div class="ev" style="color:' + (k.sv >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + svStr + '</div></div>' +
+        '<div class="evm-cell"><div class="ek">Approved PR</div><div class="ev">$' + Number(k.prApprovedUsd || 0).toLocaleString() + '</div></div>';
+
+      // Render S-Curve Chart (Chart.js)
+      if (typeof Chart !== 'undefined' && Array.isArray(d.sCurve)) {
+        const ctx1 = document.getElementById('sCurveCanvas');
+        if (ctx1) {
+          if (_sCurveChart) _sCurveChart.destroy();
+          _sCurveChart = new Chart(ctx1, {
+            type: 'line',
+            data: {
+              labels: d.sCurve.map(function (p) { return p.label; }),
+              datasets: [
+                {
+                  label: 'Planned %', data: d.sCurve.map(function (p) { return p.plannedPct; }),
+                  borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.06)',
+                  borderDash: [5, 4], borderWidth: 2, pointRadius: 2, tension: 0.35, fill: false,
+                },
+                {
+                  label: 'Actual %', data: d.sCurve.map(function (p) { return p.actualPct; }),
+                  borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.16)',
+                  borderWidth: 2.8, pointRadius: 3.5, pointBackgroundColor: '#0d9488', tension: 0.35, fill: true, spanGaps: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } } },
+              scales: {
+                y: { min: 0, max: 100, ticks: { callback: function (v) { return v + '%'; }, font: { size: 10 } }, grid: { color: '#e2e8f0' } },
+                x: { ticks: { font: { size: 10 } }, grid: { display: false } },
+              },
+            },
+          });
+        }
+
+        // Render Cost & Category Donut Chart
+        const cats = (d.costByCategory || []).filter(function (c) { return c.value > 0; });
+        const totCost = cats.reduce(function (a, c) { return a + c.value; }, 0);
+        document.getElementById('dashCostTotal').textContent = '$' + totCost.toLocaleString();
+        const ctx2 = document.getElementById('costDonutCanvas');
+        if (ctx2) {
+          if (_costChart) _costChart.destroy();
+          const labels = cats.length ? cats.map(function (c) { return c.label; }) : (d.divisions || []).map(function (g) { return g.name; });
+          const vals = cats.length ? cats.map(function (c) { return c.value; }) : (d.divisions || []).map(function (g) { return g.weight || 1; });
+          _costChart = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+              labels: labels.length ? labels : ['No Data'],
+              datasets: [{ data: vals.length ? vals : [1], backgroundColor: ['#0d9488', '#2563eb', '#f59e0b', '#6366f1', '#10b981', '#ef4444', '#64748b'], borderWidth: 2, borderColor: '#fff' }],
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, cutout: '62%',
+              plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10.5 } } } },
+            },
+          });
+        }
+      }
+
+      // WBS Division Progress Bars
+      const divs = d.divisions || [];
+      document.getElementById('dashDivBars').innerHTML = divs.length ? divs.map(function (g) {
+        const cls = g.overCount ? 'over' : (g.actualPct + 5 < g.planPct ? 'warn' : '');
+        return '<div class="div-row"><div class="div-top"><span>' + esc(g.name) + ' <span style="color:#64748b;font-weight:500;">(' + g.count + ')</span></span><span>' + g.actualPct + '% <span style="color:#64748b;font-weight:500;">/ ' + g.planPct + '%</span></span></div>' +
+          '<div class="div-track"><div class="div-fill ' + cls + '" style="width:' + Math.min(100, g.actualPct) + '%;"></div></div></div>';
+      }).join('') : '<div style="font-size:12px;color:var(--muted);">No BOQ divisions found for ' + esc(d.site) + '.</div>';
+
+      // Recent Photos Strip
+      const photos = d.recentPhotos || [];
+      document.getElementById('dashPhotoRail').innerHTML = photos.length ? photos.map(function (p) {
+        return '<a class="photo-card" href="' + esc(p.url) + '" target="_blank"><div class="pt">📷</div><div class="pb"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.desc) + '</div><div style="color:#64748b;font-size:10px;">' + esc(p.date) + '</div></div></a>';
+      }).join('') : '<div style="font-size:11.5px;color:var(--muted);">No site photos uploaded yet.</div>';
+
+      // Latest 3 Reports Quick List
+      const rpts = (d.reportsArchive || []).slice(0, 3);
+      document.getElementById('dashRecentReports').innerHTML = rpts.length ? rpts.map(function (r) {
+        return '<div class="list-row"><div><strong>' + esc(r.date) + '</strong> • ' + esc(r.reportId) + '<div style="font-size:10.5px;color:var(--muted);">' + r.actualPct + '% · ' + esc(r.status) + '</div></div>' +
+          (r.pdfUrl ? '<button type="button" class="qbtn-sm" onclick="openPdfModal(\'' + esc(r.pdfUrl) + '\',\'' + esc(r.reportId + ' (' + r.date + ')') + '\')">📄 PDF</button>' : '<span class="pill">' + esc(r.status) + '</span>') + '</div>';
+      }).join('') : '<div style="font-size:11.5px;color:var(--muted);">No daily reports archived yet.</div>';
+    }
+
+    function setGanttView(v) {
+      haptic('tap'); _ganttView = v;
+      document.getElementById('gmWbsBtn').className = v === 'wbs' ? 'on-dark' : '';
+      document.getElementById('gmChartBtn').className = v === 'gantt' ? 'on-dark' : '';
+      document.getElementById('wbsGroupsBox').classList.toggle('hidden', v !== 'wbs');
+      document.getElementById('ganttChartBox').classList.toggle('hidden', v !== 'gantt');
+      renderGanttAndWbs();
+    }
+    function toggleWbsGroup(name) { haptic('tap'); _openWbs[name] = !_openWbs[name]; renderGanttAndWbs(); }
+
+    function renderGanttAndWbs() {
+      const q = (document.getElementById('ganttSearch') ? document.getElementById('ganttSearch').value : '').trim().toLowerCase();
+      const divs = (_dashData && _dashData.divisions) ? _dashData.divisions : [];
+      if (!divs.length) {
+        document.getElementById('wbsGroupsBox').innerHTML = '<div class="card" style="color:var(--muted);">Loading WBS tasks from Google Sheet...</div>';
+        return;
+      }
+
+      // WBS Accordion View
+      const wbsHtml = divs.map(function (g, idx) {
+        const items = g.items.filter(function (b) { return !q || (b.id + ' ' + b.desc + ' ' + g.name).toLowerCase().indexOf(q) !== -1; });
+        if (!items.length) return '';
+        const isOpen = _openWbs[g.name] !== undefined ? _openWbs[g.name] : (idx === 0 || Boolean(q));
+        return '<div class="wbs-grp">' +
+          '<div class="wbs-hdr" onclick="toggleWbsGroup(\'' + esc(g.name) + '\')">' +
+            '<div><strong>' + (isOpen ? '▾' : '▸') + ' ' + esc(g.name) + '</strong> <span class="pill">' + items.length + ' tasks</span>' + (g.overCount ? ' <span class="pill pill-red">⚠ ' + g.overCount + ' OVER</span>' : '') + '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:var(--teal);">' + g.actualPct + '%</span><span style="font-size:10.5px;color:#64748b;">Plan ' + g.planPct + '%</span></div>' +
+          '</div>' +
+          (isOpen ? '<div class="wbs-body"><div class="tbl-wrap"><table class="xl"><thead><tr><th>BOQ ID &amp; Task</th><th class="r">Done / Total</th><th class="c">Progress</th><th class="c">Schedule</th><th class="c">QC</th></tr></thead><tbody>' +
+            items.map(function (b) {
+              return '<tr><td><strong>' + esc(b.id) + '</strong> ' + esc(b.desc) + (b.overBoq ? ' <span class="pill pill-red">OVER</span>' : '') + '</td>' +
+                '<td class="r">' + b.doneTotal + ' / ' + b.totalQty + ' ' + esc(b.unit) + '</td>' +
+                '<td class="c"><strong>' + b.pct + '%</strong></td>' +
+                '<td class="c" style="font-size:10.5px;color:#64748b;">' + esc((b.planStart || '-').slice(5)) + ' → ' + esc((b.planEnd || '-').slice(5)) + '</td>' +
+                '<td class="c"><span class="pill ' + (b.qcStatus === 'Pass' ? 'pill-teal' : (b.qcStatus === 'Fail' ? 'pill-red' : 'pill-amber')) + '">' + esc(b.qcStatus) + '</span></td></tr>';
+            }).join('') + '</tbody></table></div></div>' : '') +
+        '</div>';
+      }).join('');
+      document.getElementById('wbsGroupsBox').innerHTML = wbsHtml || '<div class="card">No matching BOQ tasks.</div>';
+
+      // Gantt Timeline View
+      const rng = (_dashData && _dashData.ganttRange) || { start: APP.date, end: APP.date, today: APP.date };
+      const sTs = new Date(rng.start + 'T00:00:00').getTime();
+      const eTs = Math.max(sTs + 86400000, new Date(rng.end + 'T00:00:00').getTime());
+      const tTs = new Date((rng.today || APP.date) + 'T00:00:00').getTime();
+      const todayPct = Math.max(0, Math.min(100, ((tTs - sTs) / (eTs - sTs)) * 100));
+
+      const flat = [];
+      divs.forEach(function (g) {
+        g.items.forEach(function (b) {
+          if (!q || (b.id + ' ' + b.desc + ' ' + g.name).toLowerCase().indexOf(q) !== -1) flat.push(Object.assign({ zone: g.name }, b));
+        });
+      });
+
+      document.getElementById('ganttChartBox').innerHTML = '<div class="gantt-wrap"><table class="gantt-tbl"><thead><tr><th style="width:220px;">BOQ Task</th><th style="width:62px;">%</th><th>Timeline (' + esc(rng.start) + ' → ' + esc(rng.end) + ') <span style="color:#fca5a5;">| Today</span></th></tr></thead><tbody>' +
+        flat.map(function (b) {
+          const bs = b.planStart ? new Date(b.planStart + 'T00:00:00').getTime() : sTs;
+          const be = b.planEnd ? new Date(b.planEnd + 'T00:00:00').getTime() : eTs;
+          const left = Math.max(0, Math.min(96, ((bs - sTs) / (eTs - sTs)) * 100));
+          const width = Math.max(4, Math.min(100 - left, ((Math.max(be, bs + 86400000) - bs) / (eTs - sTs)) * 100));
+          const cls = b.overBoq ? 'over' : (b.pct + 5 < b.planPct ? 'warn' : '');
+          return '<tr><td><strong>' + esc(b.id) + '</strong> <span style="color:#475569;">' + esc(b.desc) + '</span></td>' +
+            '<td><strong>' + b.pct + '%</strong></td>' +
+            '<td><div class="gantt-lane"><div class="gantt-today" style="left:' + todayPct.toFixed(1) + '%;"></div><div class="gantt-bar ' + cls + '" style="left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%;"><div class="gantt-bar-fill" style="width:' + Math.min(100, b.pct) + '%;"></div></div></div></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+
+    function renderReportsArchive() {
+      const box = document.getElementById('archiveBody');
+      if (!box) return;
+      const rpts = (_dashData && _dashData.reportsArchive) ? _dashData.reportsArchive : [];
+      if (!rpts.length) {
+        box.innerHTML = '<div class="card" style="color:var(--muted);">No submitted Daily Reports found for ' + esc(APP.currentSite) + ' yet.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="card"><div class="card-hdr"><span>Daily Reports Archive (' + rpts.length + ')</span><span class="pill pill-teal">' + esc(APP.currentSite) + '</span></div>' +
+        '<div class="tbl-wrap"><table class="xl"><thead><tr><th>Date &amp; ID</th><th class="c">Progress</th><th>Weather</th><th class="c">Status</th><th class="c">PDF</th></tr></thead><tbody>' +
+        rpts.map(function (r) {
+          const stCls = /approved/i.test(r.status) ? 'pill-teal' : (/reject|return/i.test(r.status) ? 'pill-red' : 'pill-amber');
+          return '<tr><td><strong>' + esc(r.date) + '</strong><div style="font-size:10px;color:#64748b;">' + esc(r.reportId) + '</div></td>' +
+            '<td class="c"><strong>' + r.actualPct + '%</strong><div style="font-size:10px;color:#64748b;">Plan ' + r.planPct + '%</div></td>' +
+            '<td>' + esc(r.weather || 'Sunny') + '</td>' +
+            '<td class="c"><span class="pill ' + stCls + '">' + esc(r.status) + '</span></td>' +
+            '<td class="c">' + (r.pdfUrl ? '<button type="button" class="qbtn-sm" onclick="openPdfModal(\'' + esc(r.pdfUrl) + '\',\'' + esc(r.reportId + ' — ' + r.date) + '\')">👁 View</button>' : '-') + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+
+    function toDrivePreviewUrl(url) {
+      const m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? ('https://drive.google.com/file/d/' + m[1] + '/preview') : url;
+    }
+    function openPdfModal(url, title) {
+      haptic('tap');
+      document.getElementById('pdfModalTitle').textContent = '📄 ' + (title || 'Daily Report PDF');
+      document.getElementById('pdfDriveLink').href = url;
+      document.getElementById('pdfIframe').src = toDrivePreviewUrl(url);
+      document.getElementById('pdfModal').classList.remove('hidden');
+    }
+    function closePdfModal() {
+      document.getElementById('pdfModal').classList.add('hidden');
+      document.getElementById('pdfIframe').src = 'about:blank';
     }
 
     boot('');

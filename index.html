@@ -2,652 +2,2153 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DACMEP Site AI — Portal (Corporate Royal Blue)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DACMEP Site Command v11.0 — Full Suite</title>
+  <script src="config.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --royal-900: #172554;
-      --royal-800: #1e3a8a;
-      --royal-700: #1d4ed8;
-      --royal-600: #2563eb;
-      --royal-100: #dbeafe;
-      --royal-50: #eff6ff;
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+      --navy: #172554; --navy-2: #1e3a8a; --teal: #1d4ed8; --teal-dk: #1e40af;
+      --blue: #2563eb; --amber: #d97706; --green: #16a34a; --red: #dc2626; --purple: #7c3aed;
+      --radius: 14px;
     }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+    .hidden { display: none !important; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 48px;
+    /* Shell */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 256px; background: var(--navy); color: #e2e8f0; padding: 14px 12px;
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; flex-shrink: 0; overflow-y: auto;
     }
+    .sb-brand { font-size: 16px; font-weight: 800; color: #fff; padding: 6px 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
+    .sb-brand span { display: block; font-size: 11px; font-weight: 500; color: #94a3b8; margin-top: 2px; }
+    .sb-sec { font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: #64748b; font-weight: 800; padding: 10px 10px 4px; }
+    .sb-item {
+      width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1;
+      padding: 9px 11px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 9px; margin-bottom: 2px; transition: background .15s;
+    }
+    .sb-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .sb-item.active { background: var(--teal); color: #fff; }
+    .sb-foot { margin-top: auto; padding: 12px 8px 4px; border-top: 1px solid rgba(255,255,255,0.1); }
 
-    /* Top Header */
-    .topbar {
-      background: linear-gradient(135deg, var(--royal-900), var(--royal-800));
-      color: #fff;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(23, 37, 84, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .hdr {
+      background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%); color: #fff;
+      padding: 13px 16px; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 10px rgba(15,23,42,0.14);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .hdr-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+    .sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+    .hdr-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; align-items: center; }
+    .h-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.2); cursor: default;
     }
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--royal-600);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      border: 1px solid rgba(255,255,255,0.25);
+    .h-btn { cursor: pointer; background: rgba(37,99,235,0.42); border-color: rgba(147,197,253,0.65); }
+    .h-bug { cursor: pointer; background: rgba(245,158,11,0.25); border-color: rgba(252,211,77,0.55); }
+    .site-select {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700;
     }
-    .brand h1 { font-size: 16px; font-weight: 700; }
-    .brand p { font-size: 11px; color: #bfdbfe; }
+    .site-select option { color: #0f172a; }
 
-    .topbar-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .scope-pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-    select.role-switcher {
-      background: #fff;
-      color: var(--royal-900);
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-gps {
-      background: #10b981;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .btn-gps:hover { background: #059669; }
-    .btn-gps.checked { background: #047857; }
+    .wrap { padding: 14px; max-width: 1180px; width: 100%; margin: 0 auto; padding-bottom: 86px; }
+    .pane { display: none; }
+    .pane.active { display: block; }
 
-    /* Navigation Bar */
-    .nav {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      overflow-x: auto;
-      gap: 4px;
-      padding: 0 16px;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      padding: 13px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .nav-btn:hover { color: var(--royal-700); background: var(--royal-50); }
-    .nav-btn.active {
-      color: var(--royal-700);
-      border-bottom-color: var(--royal-700);
-    }
-    .nav-btn.hidden { display: none; }
+    /* Cards, Grids, Controls */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; color: var(--ink); margin-bottom: 10px; flex-wrap: wrap; }
+    .lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 8px 0 4px; }
+    .inp { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background: #fff; color: var(--ink); outline: none; font-family: inherit; }
+    .inp:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,78,216,0.15); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .exec-kpi4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .ekpi { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--teal); border-radius: 12px; padding: 12px; }
+    .ekpi.e-blue { border-top-color: var(--blue); }
+    .ekpi.e-amber { border-top-color: var(--amber); }
+    .ekpi.e-green { border-top-color: var(--green); }
+    .ekpi.e-red { border-top-color: var(--red); }
+    .ekpi.e-purple { border-top-color: var(--purple); }
+    .ekpi-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+    .ekpi-val { font-size: 21px; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+    .ekpi-sub { font-size: 11px; color: var(--muted); }
+    .dash-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .evm-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 11.5px; }
 
-    /* Main Container */
-    .container {
-      max-width: 1120px;
-      margin: 20px auto;
-      padding: 0 16px;
+    /* Buttons & Chips */
+    .btn-primary {
+      width: 100%; padding: 12px 16px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800;
+      color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .banner {
-      background: var(--royal-50);
-      border: 1px solid var(--royal-100);
-      border-left: 4px solid var(--royal-700);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--royal-900);
-    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-teal { background: var(--teal); }
+    .btn-blue { background: var(--blue); }
+    .btn-danger { background: var(--red); }
+    .btn-dark { background: var(--navy); }
+    .btn-dashed { width: 100%; padding: 12px; border: 2px dashed #94a3b8; border-radius: 12px; background: #f8fafc; color: #334155; font-weight: 800; font-size: 13.5px; cursor: pointer; margin-bottom: 10px; }
+    .qbtn, .qbtn-sm { border: 1px solid #cbd5e1; background: #fff; color: var(--ink); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .qbtn-sm { padding: 5px 9px; font-size: 11.5px; }
+    .qbtn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .qbtn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .qbtn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .qbtn-danger { background: #fef2f2; color: var(--red); border-color: #fecaca; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-      margin-bottom: 16px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .card h2 { font-size: 15px; font-weight: 700; color: var(--royal-900); }
-    .card h3 { font-size: 14px; font-weight: 700; color: var(--text); }
-    .card-sub { font-size: 12px; color: var(--muted); }
+    .seg { display: flex; background: #e2e8f0; border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 10px; flex-wrap: wrap; }
+    .seg button { flex: 1; border: none; background: transparent; color: #475569; padding: 7px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 70px; }
+    .seg button.active { background: #172554; color: #fff; }
+    .seg button.active-teal { background: var(--teal); color: #fff; }
+    .seg button.active-amber { background: var(--amber); color: #fff; }
 
-    .kpi-val { font-size: 26px; font-weight: 800; color: var(--royal-800); margin: 4px 0; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
 
-    /* Badges & Buttons */
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--royal-100);
-      color: var(--royal-800);
-    }
-    .badge.success { background: var(--success-bg); color: var(--success-text); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
-    .badge.danger { background: var(--danger-bg); color: var(--danger-text); }
+    .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #e2e8f0; color: #334155; white-space: nowrap; }
+    .pill-teal { background: #dbeafe; color: #1e3a8a; }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .pill-green { background: #dcfce7; color: #15803d; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .pill-purple { background: #ede9fe; color: #6d28d9; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.05s ease;
+    /* Site Engineer Isolated 3-Card Hub */
+    .se-hero { background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .se-menu-card {
+      width: 100%; text-align: left; background: #fff; border: 1px solid var(--line);
+      border-left: 6px solid var(--teal); border-radius: 14px; padding: 16px; margin-bottom: 12px;
+      cursor: pointer; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
     }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary { background: var(--royal-700); color: #fff; }
-    .btn-primary:hover { background: var(--royal-800); }
-    .btn-outline {
-      background: #fff;
-      color: var(--royal-700);
-      border: 1px solid var(--royal-700);
-    }
-    .btn-outline:hover { background: var(--royal-50); }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .se-menu-card.c-blue { border-left-color: var(--blue); }
+    .se-menu-card.c-amber { border-left-color: var(--amber); }
+    .se-icon { width: 48px; height: 48px; border-radius: 12px; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .se-menu-card.c-blue .se-icon { background: #eff6ff; }
+    .se-menu-card.c-amber .se-icon { background: #fffbeb; }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      background: #f8fafc;
-    }
+    /* Single-Page BOQ Task Card */
+    .task-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; margin-bottom: 14px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
+    .task-hdr { background: #f8fafc; padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .task-sec { padding: 13px 14px; border-bottom: 1px dashed #cbd5e1; }
+    .task-sec:last-child { border-bottom: none; }
+    .sec-title { font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--teal-dk); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
-    input[type="number"], input[type="text"], textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--royal-700); }
+    .stat-box { border-radius: 10px; padding: 8px 6px; text-align: center; border: 1px solid var(--line); }
+    .stat-box .k { font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .stat-box .v { font-size: 14.5px; font-weight: 800; margin-top: 2px; }
+    .sb-total { background: #f8fafc; color: #0f172a; }
+    .sb-done { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .sb-rem { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .seg-bar { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; display: flex; margin: 9px 0 10px; }
+    .ledger { margin-top: 9px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; background: #f0f9ff; border: 1px solid #bae6fd; }
+    .ledger.over { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .ledger-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .ledger-row:last-child { margin-bottom: 0; font-weight: 800; font-size: 13px; padding-top: 4px; border-top: 1px solid rgba(0,0,0,0.08); }
 
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    /* Tables & Gantt */
+    .tbl-wrap { overflow-x: auto; }
+    table.xl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.xl th { background: #f8fafc; color: #475569; font-weight: 800; text-align: left; padding: 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+    table.xl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    table.xl .r { text-align: right; }
+    table.xl .c { text-align: center; }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--royal-900);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 8px 20px rgba(15,23,42,0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 50;
-    }
-    .toast.show { opacity: 1; }
+    .gantt-row { display: grid; grid-template-columns: 185px 1fr; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }
+    .gantt-track { position: relative; height: 22px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+    .gantt-bar { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: #94a3b8; overflow: hidden; }
+    .gantt-fill { height: 100%; background: var(--teal); }
+    .gantt-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); z-index: 3; }
 
-    .section { display: none; }
-    .section.active { display: block; }
+    .w-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; }
+    .w-unit-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 800; cursor: pointer; min-width: 78px; }
+    .wu-1 { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .wu-05 { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .wu-0 { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    .photo-rail { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .photo-rail img { width: 86px; height: 66px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex-shrink: 0; }
+
+    /* Mobile Bottom Bar (Non-Engineer Roles) */
+    .m-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); z-index: 40; padding: 5px 2px; justify-content: space-around; overflow-x: auto; }
+    .m-nav button { background: none; border: none; color: #64748b; font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px; cursor: pointer; white-space: nowrap; }
+    .m-nav button.active { color: var(--teal); }
+
+    /* Overlays & Toast */
+    .overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.7); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { background: #fff; border-radius: 16px; max-width: 500px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 45px rgba(0,0,0,0.28); }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #172554; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 200; box-shadow: 0 8px 20px rgba(0,0,0,0.25); max-width: 92vw; text-align: center; }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .exec-kpi4 { grid-template-columns: 1fr 1fr; }
+      .dash-grid2 { grid-template-columns: 1fr; }
+      .m-nav.nav-visible { display: flex; }
+      .gantt-row { grid-template-columns: 125px 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">DC</div>
-      <div>
-        <h1>DACMEP Site AI Portal</h1>
-        <p>Corporate Royal Blue · Role-Based Testing Build</p>
+<div id="toast" class="toast hidden"></div>
+
+<!-- ==================== LOGIN & ONE-TIME API SETUP MODAL ==================== -->
+<div id="loginOverlay" class="overlay hidden">
+  <div class="modal">
+    <div style="font-size:19px;font-weight:800;color:#0f172a;">🏗️ DACMEP Site Command v11.0</div>
+    <div style="font-size:12.5px;color:#64748b;margin:4px 0 12px;">
+      Full-Control Construction Portal (Site Engineer • Storekeeper • Site Manager • Head Office QS • HR/Accountant • Director).
+    </div>
+
+    <div id="apiSetupBox" class="hidden" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:10px;font-size:12px;margin-bottom:12px;">
+      <b>⚙️ Connect Your Google Apps Script URL (Optional for Demo):</b>
+      <input id="inlineApiUrlInp" class="inp" style="margin-top:6px;font-size:12px;" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button type="button" class="qbtn-sm qbtn-teal" style="margin-top:6px;" onclick="saveInlineApiUrl()">Save Live API URL</button>
+    </div>
+
+    <label class="lbl">Username (from Google Sheet Roles tab)</label>
+    <input id="loginUser" class="inp" placeholder="e.g. sokha.eng / gm.admin" autocomplete="username" />
+    <label class="lbl">Password</label>
+    <input id="loginPass" type="password" class="inp" placeholder="Enter password" autocomplete="current-password" />
+    <div id="loginErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:8px;"></div>
+    <button id="btnWebLogin" type="button" class="btn-primary btn-teal" style="margin-top:12px;" onclick="submitWebLogin()">Sign In (Live Server)</button>
+    <button type="button" class="qbtn" style="width:100%;margin-top:8px;padding:10px;" onclick="startDemoMode()">🧪 Launch Full 6-Role Demo Mode (Test Everything Now)</button>
+  </div>
+</div>
+
+<!-- ==================== BUILT-IN QA BUG RECORDER MODAL ==================== -->
+<div id="bugModalOverlay" class="overlay hidden">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-size:16px;font-weight:800;">🐛 QA Error &amp; Test Recorder</div>
+      <button type="button" class="qbtn-sm" onclick="closeBugModal()">✕</button>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+      Every JS error or failed API call is automatically recorded below. Add a quick note if you notice a UI or workflow issue, then tap <b>Copy Report</b> and paste it to Gemini for a clean 1-pass fix.
+    </div>
+    <label class="lbl">Add Your Own Test Note / Issue (optional)</label>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input id="manualBugNote" class="inp" placeholder="e.g. In QS tab, PR total column is too narrow..." />
+      <button type="button" class="qbtn qbtn-teal" onclick="addManualBugNote()">+ Add</button>
+    </div>
+    <textarea id="bugReportText" class="inp" rows="10" readonly style="font-family:monospace;font-size:11.5px;background:#f8fafc;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="btn-primary btn-teal" onclick="copyBugReport()">📋 Copy Full Error Report</button>
+      <button type="button" class="qbtn qbtn-danger" onclick="clearBugLog()">Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BOQ PICKER MODAL ==================== -->
+<div id="boqPickerOverlay" class="overlay hidden">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:800;">Select BOQ Task</div>
+      <button type="button" class="qbtn-sm" onclick="closeBoqPicker()">✕</button>
+    </div>
+    <input id="boqSearchInp" class="inp" placeholder="🔍 Search BOQ ID, zone, or description..." oninput="renderBoqPickerList()" />
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;">
+      <label style="font-size:12px;font-weight:700;color:#475569;display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input id="boqHideDone" type="checkbox" checked onchange="renderBoqPickerList()" /> Hide 100% Done
+      </label>
+      <span id="boqMatchCnt" class="pill pill-teal">0 tasks</span>
+    </div>
+    <div id="boqPickerList" style="max-height:55vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ==================== SALARY SLIP MODAL ==================== -->
+<div id="slipModalOverlay" class="overlay hidden">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-size:16px;font-weight:800;">💵 Worker Salary Slip</div>
+      <button type="button" class="qbtn-sm" onclick="document.getElementById('slipModalOverlay').classList.add('hidden')">✕</button>
+    </div>
+    <div id="slipModalBody"></div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SHELL ==================== -->
+<div class="shell">
+  <!-- Desktop Sidebar (Filtered per Role; completely hidden for Junior Site Engineers) -->
+  <aside id="desktopSidebar" class="sidebar hidden">
+    <div class="sb-brand">🏗️ DACMEP Command <span>v11.0 • Full Role Suite</span></div>
+
+    <div id="sbSecExec" class="sb-sec">Executive &amp; Schedule</div>
+    <button id="sb-dash" class="sb-item" onclick="openTab('dash')"><span>📊</span>Dashboard &amp; S-Curve</button>
+    <button id="sb-gantt" class="sb-item" onclick="openTab('gantt')"><span>📅</span>WBS &amp; Gantt</button>
+    <button id="sb-inbox" class="sb-item" onclick="openTab('inbox')"><span>📥</span>Reports &amp; PDF Archive</button>
+
+    <div id="sbSecComm" class="sb-sec">Commercial &amp; HR</div>
+    <button id="sb-qs" class="sb-item" onclick="openTab('qs')"><span>📐</span>Head Office QS</button>
+    <button id="sb-subcon" class="sb-item" onclick="openTab('subcon')"><span>🤝</span>Subcontractors</button>
+    <button id="sb-hr" class="sb-item" onclick="openTab('hr')"><span>💵</span>HR &amp; Payroll</button>
+
+    <div id="sbSecField" class="sb-sec">Field &amp; Store</div>
+    <button id="sb-eng" class="sb-item" onclick="openTab('eng')"><span>👷</span>Daily Site Report</button>
+    <button id="sb-stock" class="sb-item" onclick="openTab('stock')"><span>🧱</span>Stock Control (6-Flow)</button>
+    <button id="sb-tkt" class="sb-item" onclick="openTab('tkt')"><span>🚨</span>Quality &amp; Safety</button>
+
+    <div class="sb-foot">
+      <div id="sbUserName" style="font-weight:700;color:#fff;font-size:13px;">DACMEP Staff</div>
+      <div id="sbUserRole" style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Loading...</div>
+      <button id="sbLogoutBtn" class="qbtn-sm hidden" style="width:100%;background:rgba(239,68,68,0.18);color:#fca5a5;border-color:rgba(239,68,68,0.35);" onclick="webLogout()">↪ Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="hdr">
+      <div class="hdr-row">
+        <div>
+          <div id="companyTitle" class="brand">DACMEP Site Command</div>
+          <div id="userSub" class="sub">Loading workspace...</div>
+        </div>
+        <div id="siteControl" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"></div>
       </div>
-    </div>
-    <div class="topbar-controls">
-      <span id="scopeBadge" class="scope-pill">Scope: Site A Only</span>
-      <select id="roleSelect" class="role-switcher" aria-label="Switch testing role">
-        <option value="SITE_ENGINEER" selected>Site Engineer (SITE_ENGINEER,FOREMAN)</option>
-        <option value="STOREKEEPER">Storekeeper (STOREKEEPER)</option>
-        <option value="QC_SAFETY">QC &amp; Safety (QC,SAFETY)</option>
-        <option value="SITE_MANAGER">Site Manager (SITE_MANAGER)</option>
-        <option value="QS_PROCUREMENT">QS &amp; Procurement (QS,PROCUREMENT)</option>
-        <option value="HR_ACCOUNTANT">HR &amp; Accountant (HR,ACCOUNTANT)</option>
-        <option value="PM">Project Manager (PM)</option>
-        <option value="GM">Project Director / GM (GM)</option>
-      </select>
-      <button id="gpsBtn" class="btn-gps" type="button">GPS Check-In</button>
-    </div>
-  </header>
+      <div class="hdr-meta">
+        <span id="datePill" class="h-pill">📅 ...</span>
+        <span id="syncPill" class="h-pill">⚡ Syncing...</span>
+        <span id="demoRoleWrap" class="hidden">
+          <select id="demoRoleSel" class="site-select" onchange="switchDemoRole(this.value)">
+            <option value="SITE_ENGINEER">👷 Role: Site Engineer (Isolated 3-Card)</option>
+            <option value="STOREKEEPER">🧱 Role: Storekeeper (6-Flow Stock)</option>
+            <option value="SITE_MANAGER">📋 Role: Site Manager (Review &amp; QC)</option>
+            <option value="QS">📐 Role: Head Office QS (Audit &amp; PRs)</option>
+            <option value="HR">💵 Role: HR &amp; Accountant (Payroll)</option>
+            <option value="GM">🏛️ Role: Project Director / GM (All 6+)</option>
+          </select>
+        </span>
+        <button id="bugBtn" type="button" class="h-pill h-bug" onclick="openBugModal()">🐛 QA Log (0)</button>
+        <button id="hdrLogoutBtn" type="button" class="h-pill hidden" style="cursor:pointer;background:rgba(220,38,38,0.28);border-color:#fca5a5;" onclick="webLogout()">↪ Logout</button>
+      </div>
+    </header>
 
-  <nav class="nav" id="navBar">
-    <button class="nav-btn active" data-tab="engineering">Engineering &amp; BOQ</button>
-    <button class="nav-btn" data-tab="tickets">QC &amp; Safety Tickets</button>
-    <button class="nav-btn" data-tab="reports">Daily Reports</button>
-    <button class="nav-btn" data-tab="stock">Stock (6-Flow)</button>
-    <button class="nav-btn" data-tab="payroll">Weekly Payroll</button>
-    <button class="nav-btn" data-tab="dashboard">Dashboard &amp; EVM</button>
-  </nav>
+    <main class="wrap">
+      <!-- Isolated Back Bar for Site Engineer -->
+      <div id="seBackBar" class="hidden" style="margin-bottom:12px;">
+        <button type="button" class="qbtn" onclick="openSeHome()">← Back to Site Engineer Menu</button>
+      </div>
 
-  <main class="container">
-    <div class="banner" id="roleBanner">
-      <span><strong>Active Role:</strong> <span id="roleLabel">Site Engineer (SITE_ENGINEER,FOREMAN)</span></span>
-      <span id="channelHint">Primary Channel: Telegram Mini App · Site A Locked</span>
-    </div>
-
-    <!-- ENGINEERING & BOQ (Primary Site Engineer View) -->
-    <section id="tab-engineering" class="section active">
-      <div class="card">
-        <div class="card-header">
+      <!-- ==================== PANE: SITE ENGINEER 3-CARD HUB ==================== -->
+      <section id="pane-se-home" class="pane">
+        <div class="se-hero">
+          <div style="font-size:11px;opacity:.8;letter-spacing:.7px;font-weight:700;">SITE ENGINEER ISOLATED MENU</div>
+          <div id="seHeroName" style="font-size:20px;font-weight:800;margin-top:3px;">Site Engineer</div>
+          <div id="seHeroSite" style="font-size:12.5px;color:#cbd5e1;margin-top:2px;">Site A</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <span id="seHomeGpsPill" class="h-pill">📍 GPS: Not checked in</span>
+            <span id="seHomeRptPill" class="h-pill">📋 Report: Draft</span>
+          </div>
+        </div>
+        <button type="button" class="se-menu-card" onclick="openSeModule('eng')">
+          <div class="se-icon">📋</div>
           <div>
-            <h2>Daily BOQ Progress &amp; Site Photos</h2>
-            <p class="card-sub">Log field quantities, attach site photos, or raise a Material Request (MR) per task card.</p>
+            <div style="font-size:15.5px;font-weight:800;">1. Daily Site Report</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">Split Progress • QC/Audit Sign-Off Paper • Materials • Locked Requests • Crew Attendance</div>
           </div>
-          <span class="badge">Site A</span>
-        </div>
-
-        <div class="grid">
-          <div class="card" style="margin-bottom:0; background:#f8fafc;">
-            <h3>BOQ-A104 · Ground Floor Slab Rebar</h3>
-            <p class="card-sub">Target: 4,200 kg · Logged: <strong id="boqVal1">65%</strong></p>
-            <input type="range" min="0" max="100" value="65" oninput="document.getElementById('boqVal1').textContent=this.value+'%'" style="margin:10px 0;" />
-            <div class="actions-row">
-              <button class="btn btn-outline role-write-boq" type="button" onclick="notify('Site photo attached to BOQ-A104')">Attach Photo</button>
-              <button class="btn btn-primary role-raise-mr" type="button" onclick="notify('Material Request (MR) drafted for BOQ-A104')">Raise MR</button>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:0; background:#f8fafc;">
-            <h3>BOQ-A208 · MEP Conduit Rough-In</h3>
-            <p class="card-sub">Target: 320 m · Logged: <strong id="boqVal2">40%</strong></p>
-            <input type="range" min="0" max="100" value="40" oninput="document.getElementById('boqVal2').textContent=this.value+'%'" style="margin:10px 0;" />
-            <div class="actions-row">
-              <button class="btn btn-outline role-write-boq" type="button" onclick="notify('Site photo attached to BOQ-A208')">Attach Photo</button>
-              <button class="btn btn-primary role-raise-mr" type="button" onclick="notify('Material Request (MR) drafted for BOQ-A208')">Raise MR</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
+        </button>
+        <button type="button" class="se-menu-card c-blue" onclick="openSeModule('gps')">
+          <div class="se-icon">📍</div>
           <div>
-            <h2>Daily Worker Roll-Call, OT &amp; Borrow</h2>
-            <p class="card-sub">Fast roll-call entry for Site A crews before daily submission.</p>
+            <div style="font-size:15.5px;font-weight:800;">2. My Attendance (GPS Check-In)</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">1-tap personal check-in inside your site's 250m geofence</div>
           </div>
-          <span class="badge success">Editable</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Crew / Worker</th>
-                <th>Trade</th>
-                <th>Present</th>
-                <th>OT (hrs)</th>
-                <th>Borrow (USD)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Sokha Team (8 workers)</td>
-                <td>Rebar &amp; Formwork</td>
-                <td><input type="checkbox" checked /></td>
-                <td><input type="number" min="0" max="8" value="2" style="width:70px;" /></td>
-                <td><input type="number" min="0" value="0" style="width:85px;" /></td>
-              </tr>
-              <tr>
-                <td>Dara MEP Crew (5 workers)</td>
-                <td>Electrical Conduit</td>
-                <td><input type="checkbox" checked /></td>
-                <td><input type="number" min="0" max="8" value="0" style="width:70px;" /></td>
-                <td><input type="number" min="0" value="20" style="width:85px;" /></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="actions-row" style="justify-content:flex-end; margin-top:14px;">
-          <button class="btn btn-primary role-submit-pdf" type="button" onclick="notify('All daily tasks submitted &amp; v27 PDF queued')">Submit All Tasks &amp; Generate v27 PDF</button>
-        </div>
-      </div>
-    </section>
+        </button>
+        <button type="button" class="se-menu-card c-amber" onclick="openSeModule('hr')">
+          <div class="se-icon">💵</div>
+          <div>
+            <div style="font-size:15.5px;font-weight:800;">3. Worker Payroll &amp; Salary</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">Read-only 7-day crew earnings preview (USD &amp; KHR) + salary slips</div>
+          </div>
+        </button>
+      </section>
 
-    <!-- QC & SAFETY TICKETS -->
-    <section id="tab-tickets" class="section">
-      <div class="grid">
-        <div class="card" style="margin-bottom:0;">
-          <div class="card-header">
-            <div>
-              <h2>Open 3-Day QC Defect Ticket</h2>
-              <p class="card-sub">Equivalent to <code>/defect</code> in Telegram</p>
-            </div>
-            <span class="badge warn">3-Day SLA</span>
+      <!-- ==================== PANE: PERSONAL GPS CHECK-IN ==================== -->
+      <section id="pane-gps" class="pane">
+        <div class="card" style="text-align:center;padding:24px 16px;">
+          <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;">Personal Attendance</div>
+          <div id="liveClock" style="font-size:36px;font-weight:800;color:#0f172a;margin:6px 0;">--:--:--</div>
+          <div id="gpsStatusBanner" class="pill pill-amber" style="font-size:12.5px;padding:6px 14px;margin-bottom:14px;">Not checked in</div>
+          <div style="font-size:12.5px;color:#64748b;margin-bottom:16px;">Verified against site geofence (250m radius). Protected against double-taps.</div>
+          <button id="btnGpsCheckIn" type="button" class="btn-primary btn-blue" onclick="doStaffGpsCheckIn(this)">📍 Tap to GPS Check-In Now</button>
+        </div>
+      </section>
+
+      <!-- ==================== PANE: DAILY SITE REPORT (ALL-IN-ONE TASK PAGE) ==================== -->
+      <section id="pane-eng" class="pane">
+        <div id="engReportBanner"></div>
+        <div class="card">
+          <div class="card-hdr">
+            <span>🌤️ Site Weather &amp; Quick Tools</span>
+            <span id="autoSaveLbl" style="font-size:11px;color:var(--green);">● Auto-save on</span>
           </div>
-          <input type="text" id="defectInput" placeholder="Describe defect location &amp; issue (e.g., Grid C4 cover block)" style="margin-bottom:10px;" />
-          <div class="actions-row">
-            <button class="btn btn-primary role-open-defect" type="button" onclick="notify('3-Day QC Defect ticket opened for Site A')">Create Defect Ticket</button>
-            <button class="btn btn-danger role-report-hazard" type="button" onclick="notify('Safety hazard alert sent to QC &amp; Site Manager')">Report Safety Hazard</button>
+          <div class="chips" style="margin-bottom:8px;">
+            <button type="button" class="chip on" onclick="setWeatherChip('☀️ Sunny', this)">☀️ Sunny</button>
+            <button type="button" class="chip" onclick="setWeatherChip('⛅ Cloudy', this)">⛅ Cloudy</button>
+            <button type="button" class="chip" onclick="setWeatherChip('🌧️ Rainy', this)">🌧️ Rainy</button>
+            <button type="button" class="chip" onclick="setWeatherChip('⛈️ Storm', this)">⛈️ Storm</button>
+            <button type="button" class="qbtn-sm" style="margin-left:auto;color:var(--teal);border-color:var(--teal);" onclick="repeatYesterdayTasks()">↻ Repeat Yesterday</button>
+          </div>
+          <input id="weatherInput" class="inp" value="☀️ Sunny" oninput="saveDraftLocal()" />
+        </div>
+        <div id="taskCardsContainer"></div>
+        <button type="button" class="btn-dashed" onclick="openBoqPicker()">+ Add BOQ Task to Today's Report</button>
+        <button id="btnSubmitReport" type="button" class="btn-primary btn-teal" onclick="submitAllTasks(this)">✅ Submit Daily Report &amp; Send PDF to Site Manager</button>
+      </section>
+
+      <!-- ==================== PANE: EXECUTIVE DASHBOARD (S-CURVE + EVM + COST) ==================== -->
+      <section id="pane-dash" class="pane">
+        <div id="dashKpiRow" class="exec-kpi4"></div>
+        <div class="dash-grid2">
+          <div class="card" style="margin:0;">
+            <div class="card-hdr">
+              <span>Construction S-Curve (Planned vs Actual %)</span>
+              <span id="dashSpiPill" class="pill pill-teal">SPI 1.00</span>
+            </div>
+            <div style="height:220px;"><canvas id="sCurveCanvas"></canvas></div>
+            <div id="dashEvmBar" class="evm-bar"></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-hdr">
+              <span>Cost &amp; Inventory Breakdown</span>
+              <span id="dashCostTotal" class="pill pill-blue">$0</span>
+            </div>
+            <div style="height:220px;"><canvas id="costDonutCanvas"></canvas></div>
           </div>
         </div>
-
-        <div class="card" style="margin-bottom:0;">
-          <div class="card-header">
-            <div>
-              <h2>Active Defect Tickets (Site A)</h2>
-              <p class="card-sub">Site Engineer executes fix; QC re-checks &amp; closes.</p>
-            </div>
+        <div class="dash-grid2">
+          <div class="card" style="margin:0;">
+            <div class="card-hdr"><span>WBS Division Progress</span><button type="button" class="qbtn-sm" onclick="openTab('gantt')">Open Gantt →</button></div>
+            <div id="dashDivBars"></div>
           </div>
-          <div class="table-wrap">
-            <table>
+          <div class="card" style="margin:0;">
+            <div class="card-hdr"><span>Team / Trade Productivity</span><button type="button" class="qbtn-sm" onclick="openTab('hr')">Payroll →</button></div>
+            <div id="dashTeamProd"></div>
+          </div>
+        </div>
+        <div class="dash-grid2">
+          <div class="card" style="margin:0;">
+            <div class="card-hdr"><span>Multi-Site Portfolio Status</span><span class="pill pill-blue">All Sites</span></div>
+            <div id="dashPortfolioBox"></div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div class="card-hdr"><span>Recent Site Photos &amp; Reports</span><button type="button" class="qbtn-sm" onclick="openTab('inbox');setInboxMode('archive')">PDF Archive →</button></div>
+            <div id="dashPhotoRail" class="photo-rail"></div>
+            <div id="dashRecentReports" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANE: WBS & GANTT SCHEDULE ==================== -->
+      <section id="pane-gantt" class="pane">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="seg" style="margin:0;width:240px;">
+              <button id="gmWbsBtn" type="button" class="active" onclick="setGanttView('wbs')">WBS Groups</button>
+              <button id="gmChartBtn" type="button" onclick="setGanttView('gantt')">Gantt Timeline</button>
+            </div>
+            <input id="ganttSearch" class="inp" style="flex:1;min-width:170px;max-width:300px;" placeholder="🔍 Filter BOQ task or zone..." oninput="renderGanttAndWbs()" />
+          </div>
+        </div>
+        <div id="wbsGroupsBox"></div>
+        <div id="ganttChartBox" class="hidden"></div>
+      </section>
+
+      <!-- ==================== PANE: REPORTS, APPROVALS & PDF ARCHIVE ==================== -->
+      <section id="pane-inbox" class="pane">
+        <div class="seg">
+          <button id="inbRevBtn" type="button" class="active" onclick="setInboxMode('review')">Site Review</button>
+          <button id="inbArchBtn" type="button" onclick="setInboxMode('archive')">📄 PDF Archive</button>
+          <button id="inbHqBtn" type="button" onclick="setInboxMode('hq')">🏛️ HQ &amp; GM Brief</button>
+        </div>
+        <div id="inboxReviewView"></div>
+        <div id="inboxArchiveView" class="hidden"></div>
+        <div id="inboxHqView" class="hidden"></div>
+      </section>
+
+      <!-- ==================== PANE: HEAD OFFICE QS (BOQ AUDIT + PR/PO VERIFICATION) ==================== -->
+      <section id="pane-qs" class="pane">
+        <div id="qsKpiRow" class="exec-kpi4"></div>
+        <div class="card">
+          <div class="card-hdr">
+            <span>🧾 PR / PO Commercial Verification Queue</span>
+            <button type="button" class="qbtn-sm" onclick="loadQsWorkspace()">↻ Refresh</button>
+          </div>
+          <div id="qsPrList">Loading PR queue...</div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span>📐 BOQ vs. Actual Cost &amp; Over-BOQ Audit</span></div>
+          <div class="tbl-wrap">
+            <table class="xl">
               <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Issue</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
+                <tr><th>BOQ ID &amp; Scope</th><th class="r">Done / Total</th><th class="c">%</th><th class="r">Budget ($)</th><th class="r">Earned ($)</th><th class="c">Audit</th></tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>DEF-102</td>
-                  <td>Column B2 honeycombing</td>
-                  <td><span class="badge warn">Open</span></td>
-                  <td>
-                    <button class="btn btn-outline role-fix-defect" type="button" onclick="notify('DEF-102 marked Fixed (Ready for QC)')">Mark Fixed</button>
-                    <button class="btn btn-success role-close-defect" type="button" onclick="notify('DEF-102 closed by QC')">Close</button>
-                  </td>
-                </tr>
-              </tbody>
+              <tbody id="qsBoqAuditBody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- DAILY REPORTS -->
-    <section id="tab-reports" class="section">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Daily Site Report Workflow</h2>
-            <p class="card-sub">Step 1: Site Engineer Prepare · Step 2: Site Manager Check · Step 3: HQ Final Approve</p>
+      <!-- ==================== PANE: MAIN CONTRACTOR / SUBCONTRACTORS ==================== -->
+      <section id="pane-subcon" class="pane">
+        <div class="card">
+          <div class="card-hdr"><span>🤝 Active Subcontract Packages</span><span id="subconCnt" class="pill pill-blue">0</span></div>
+          <div class="tbl-wrap">
+            <table class="xl">
+              <thead><tr><th>Subcontractor</th><th>Trade / BOQ</th><th class="r">Contract ($)</th><th>Contact</th><th class="c">Status</th></tr></thead>
+              <tbody id="subconListBody"></tbody>
+            </table>
           </div>
-          <span class="badge">Step 1 Ready</span>
         </div>
-        <textarea rows="4" placeholder="Enter daily site summary, weather, key milestones, and blockers..." style="margin-bottom:12px;"></textarea>
-        <div class="actions-row">
-          <button class="btn btn-primary role-rpt-step1" type="button" onclick="notify('Step 1: Daily Site Report prepared &amp; routed to Site Manager')">Prepare Daily Site Report</button>
-          <button class="btn btn-outline role-rpt-step2" type="button" onclick="notify('Step 2: Site Manager checked &amp; forwarded to HQ')">Site Mgr Check &amp; Forward</button>
-          <button class="btn btn-success role-rpt-step3" type="button" onclick="notify('Step 3: HQ Final Approved')">HQ Final Approve</button>
+
+        <div class="card">
+          <div class="card-hdr"><span>📋 Subcontractor Pay Claims (Site Mgr → QS → Director)</span></div>
+          <div id="subconClaimsList">Loading claims...</div>
         </div>
-      </div>
-    </section>
 
-    <!-- STOCK (6-FLOW) -->
-    <section id="tab-stock" class="section">
-      <div class="card">
-        <h2>Site Stock (6-Flow) &amp; Procurement</h2>
-        <p class="card-sub" style="margin-bottom:12px;">Accessible to Storekeeper (execute), Site Manager (oversee), and QS / HQ (audit/view).</p>
-        <div class="actions-row">
-          <button class="btn btn-primary" type="button" onclick="notify('Material issued with Over-BOQ Guard check')">Issue Material</button>
-          <button class="btn btn-outline" type="button" onclick="notify('GRN Stock-In recorded')">Stock-In (GRN)</button>
-          <button class="btn btn-outline" type="button" onclick="notify('Shortage forwarded to Store &amp; PR Topic')">Forward Shortage / PR</button>
+        <div class="card">
+          <div class="card-hdr"><span>➕ Submit New Subcontractor Progress Claim</span></div>
+          <div class="grid2">
+            <div>
+              <label class="lbl">Subcontractor</label>
+              <select id="scSubSel" class="inp"></select>
+            </div>
+            <div>
+              <label class="lbl">Milestone / IPC Period</label>
+              <input id="scMilestone" class="inp" placeholder="e.g. Fl.2 Rebar IPC #3" />
+            </div>
+          </div>
+          <div class="grid3">
+            <div><label class="lbl">Claimed %</label><input id="scPct" type="number" min="0" max="100" class="inp" placeholder="85" /></div>
+            <div><label class="lbl">Gross Claim ($)</label><input id="scGross" type="number" step="0.01" class="inp" placeholder="12500" /></div>
+            <div><label class="lbl">Retention (%)</label><input id="scRet" type="number" step="0.5" class="inp" value="5" /></div>
+          </div>
+          <label class="lbl">Notes / Measurement Sheet Ref</label>
+          <input id="scNotes" class="inp" placeholder="Verified against BOQ-A2 bar bending schedule..." />
+          <label class="lbl">Signed Measurement / IPC Photo (optional)</label>
+          <input id="scPhotoInp" type="file" accept="image/*" class="inp" />
+          <button type="button" class="btn-primary btn-teal" style="margin-top:10px;" onclick="submitSubconClaim(this)">Submit Subcontractor Claim</button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- WEEKLY PAYROLL -->
-    <section id="tab-payroll" class="section">
-      <div class="card">
-        <h2>Weekly Payroll (3-Step Approval)</h2>
-        <p class="card-sub" style="margin-bottom:12px;">Step 1: HR Generate &amp; Site Mgr Approve · Step 2: HR Check (OT &amp; Borrow) · Step 3: Accountant Mark PAID</p>
-        <div class="actions-row">
-          <button class="btn btn-primary" type="button" onclick="notify('Step 1: Payroll Preview generated')">Generate Preview</button>
-          <button class="btn btn-outline" type="button" onclick="notify('Step 2: OT &amp; Borrow checked')">HR Check Step 2</button>
-          <button class="btn btn-success" type="button" onclick="notify('Step 3: Marked PAID')">Mark PAID</button>
+      <!-- ==================== PANE: HR & ACCOUNTANT (PAYROLL + WORKERS + ACC PRs) ==================== -->
+      <section id="pane-hr" class="pane">
+        <div id="payrollKpiRow" class="exec-kpi4"></div>
+
+        <div class="card">
+          <div class="card-hdr">
+            <span id="payrollPeriodLbl">💵 Weekly Worker Payroll (USD &amp; KHR)</span>
+            <div id="payrollMgrBtns" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="qbtn qbtn-teal" onclick="triggerPayrollPdf(this)">📄 Generate Friday Payroll PDF</button>
+              <button type="button" class="qbtn" onclick="triggerClientPdf(this)">📊 1-Click Client PDF</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="xl">
+              <thead><tr><th>Worker</th><th class="c">Days</th><th class="c">OT</th><th class="r">Gross ($)</th><th class="r">Borrow ($)</th><th class="r">Net USD</th><th class="r">Net KHR</th><th class="c">Slip</th></tr></thead>
+              <tbody id="payrollTableBody"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- DASHBOARD & EVM -->
-    <section id="tab-dashboard" class="section">
-      <div class="grid">
-        <div class="card" style="margin-bottom:0;">
-          <p class="card-sub">Overall Site Progress</p>
-          <div class="kpi-val">68.4%</div>
-          <span class="badge success">On Schedule</span>
+        <div id="hrMgmtSection">
+          <div class="card">
+            <div class="card-hdr"><span>✅ Payroll Approval Chain (Site Mgr → HR → Accountant Paid)</span></div>
+            <div id="hrBatchList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span>🧾 Accountant PR Queue (&lt; $5,000)</span></div>
+            <div id="accPrList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><span>👷 Worker Master Directory &amp; Quick Add</span></div>
+            <div class="grid3">
+              <div><label class="lbl">Full Name</label><input id="nwName" class="inp" placeholder="Sokha Meas" /></div>
+              <div><label class="lbl">Trade / Position</label><input id="nwPos" class="inp" placeholder="Concrete" /></div>
+              <div><label class="lbl">Phone</label><input id="nwPhone" class="inp" placeholder="012-xxx-xxx" /></div>
+            </div>
+            <div class="grid3">
+              <div><label class="lbl">Daily Rate ($)</label><input id="nwRate" type="number" step="0.5" class="inp" value="12" /></div>
+              <div><label class="lbl">OT Rate ($/hr)</label><input id="nwOt" type="number" step="0.25" class="inp" value="2.5" /></div>
+              <div><label class="lbl">Type</label><select id="nwType" class="inp"><option>Daily</option><option>Monthly</option></select></div>
+            </div>
+            <button type="button" class="qbtn qbtn-teal" style="margin-top:9px;" onclick="addNewWorkerWeb(this)">+ Add Worker to Site Roster</button>
+            <div id="hrWorkerList" style="margin-top:10px;"></div>
+          </div>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <p class="card-sub">Open QC Defects (3-Day SLA)</p>
-          <div class="kpi-val">3</div>
-          <span class="badge warn">1 Due Today</span>
+      </section>
+
+      <!-- ==================== PANE: STOREKEEPER (6-ACTION STOCK + PO TRACKER) ==================== -->
+      <section id="pane-stock" class="pane">
+        <div class="card">
+          <div class="card-hdr"><span>📦 Requests from Site Engineers</span><span id="stkReqCnt" class="pill pill-blue">0</span></div>
+          <div id="stkReqList"></div>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <p class="card-sub">Active Workers Today</p>
-          <div class="kpi-val">42</div>
-          <span class="badge" id="dashScopeBadge">Site A Only</span>
+
+        <div class="card">
+          <div class="card-hdr"><span>🚚 PO Delivery Status Tracker</span><span id="poTrackCnt" class="pill pill-teal">0</span></div>
+          <div id="poTrackerList"></div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <div id="toast" class="toast"></div>
+        <div class="card">
+          <div class="card-hdr"><span>📊 Live Stock Balance</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="stkSearch" class="inp" style="flex:1;min-width:140px;" placeholder="🔍 Search material..." oninput="renderStockTable()" />
+            <div class="chips">
+              <button id="sfAll" type="button" class="chip on" onclick="setStockFilter('all')">All</button>
+              <button id="sfLow" type="button" class="chip" onclick="setStockFilter('low')">LOW Only</button>
+              <button id="sfOk" type="button" class="chip" onclick="setStockFilter('ok')">OK</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="xl">
+              <thead><tr><th>Material</th><th class="r">In Stock</th><th class="c">Days Left</th><th class="c">Status</th></tr></thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+        </div>
 
-  <script>
-    const ROLE_CONFIG = {
-      SITE_ENGINEER: {
-        label: "Site Engineer (SITE_ENGINEER,FOREMAN)",
-        scope: "Site A Only",
-        channel: "Primary Channel: Telegram Mini App · Site A Locked",
-        tabs: ["engineering", "tickets", "reports", "dashboard"],
-        defaultTab: "engineering",
-        perms: { boq: true, mr: true, pdf: true, openDefect: true, fixDefect: true, closeDefect: false, hazard: true, rpt1: true, rpt2: false, rpt3: false }
-      },
-      STOREKEEPER: {
-        label: "Storekeeper (STOREKEEPER)",
-        scope: "Site A Only",
-        channel: "Primary Channel: Telegram Mini App · Site A Locked",
-        tabs: ["stock", "tickets", "dashboard"],
-        defaultTab: "stock",
-        perms: { boq: false, mr: false, pdf: false, openDefect: false, fixDefect: false, closeDefect: false, hazard: true, rpt1: false, rpt2: false, rpt3: false }
-      },
-      QC_SAFETY: {
-        label: "QC & Safety (QC,SAFETY)",
-        scope: "Site A Only",
-        channel: "Primary Channel: Telegram Mini App · Site A Locked",
-        tabs: ["tickets", "engineering", "dashboard"],
-        defaultTab: "tickets",
-        perms: { boq: false, mr: false, pdf: false, openDefect: true, fixDefect: false, closeDefect: true, hazard: true, rpt1: false, rpt2: false, rpt3: false }
-      },
-      SITE_MANAGER: {
-        label: "Site Manager (SITE_MANAGER)",
-        scope: "Site A Only",
-        channel: "Primary Channel: Telegram + Web · Site A Locked",
-        tabs: ["engineering", "tickets", "reports", "stock", "payroll", "dashboard"],
-        defaultTab: "engineering",
-        perms: { boq: true, mr: false, pdf: true, openDefect: true, fixDefect: true, closeDefect: false, hazard: true, rpt1: false, rpt2: true, rpt3: false }
-      },
-      QS_PROCUREMENT: {
-        label: "QS & Procurement (QS,PROCUREMENT)",
-        scope: "ALL Sites",
-        channel: "Primary Channel: Web + Telegram · Multi-Site",
-        tabs: ["stock", "dashboard"],
-        defaultTab: "stock",
-        perms: { boq: false, mr: false, pdf: false, openDefect: false, fixDefect: false, closeDefect: false, hazard: false, rpt1: false, rpt2: false, rpt3: false }
-      },
-      HR_ACCOUNTANT: {
-        label: "HR & Accountant (HR,ACCOUNTANT)",
-        scope: "ALL Sites",
-        channel: "Primary Channel: Web + Telegram · Multi-Site",
-        tabs: ["payroll", "dashboard"],
-        defaultTab: "payroll",
-        perms: { boq: false, mr: false, pdf: false, openDefect: false, fixDefect: false, closeDefect: false, hazard: false, rpt1: false, rpt2: false, rpt3: false }
-      },
-      PM: {
-        label: "Project Manager (PM)",
-        scope: "ALL Sites",
-        channel: "Primary Channel: Web + Telegram · HQ Access",
-        tabs: ["dashboard", "engineering", "tickets", "reports", "stock", "payroll"],
-        defaultTab: "dashboard",
-        perms: { boq: false, mr: false, pdf: true, openDefect: false, fixDefect: false, closeDefect: false, hazard: true, rpt1: false, rpt2: false, rpt3: true }
-      },
-      GM: {
-        label: "Project Director / GM (GM)",
-        scope: "ALL Sites",
-        channel: "Primary Channel: Web + Telegram · Full Wildcard",
-        tabs: ["dashboard", "engineering", "tickets", "reports", "stock", "payroll"],
-        defaultTab: "dashboard",
-        perms: { boq: true, mr: true, pdf: true, openDefect: true, fixDefect: true, closeDefect: true, hazard: true, rpt1: true, rpt2: true, rpt3: true }
-      }
-    };
+        <div class="card">
+          <div class="card-hdr"><span>🔄 6-Action Stock Movement &amp; Restock PO</span></div>
+          <div class="seg">
+            <button id="sm-in" type="button" class="active-teal" onclick="setStockMode('in')">In (+)</button>
+            <button id="sm-return" type="button" onclick="setStockMode('return')">Return (+)</button>
+            <button id="sm-transfer" type="button" onclick="setStockMode('transfer')">Transfer</button>
+            <button id="sm-audit" type="button" onclick="setStockMode('audit')">Audit (±)</button>
+            <button id="sm-po" type="button" onclick="setStockMode('po')">Restock PO</button>
+          </div>
+          <label class="lbl">Material</label>
+          <select id="stkMat" class="inp"></select>
+          <div class="grid2">
+            <div><label id="stkQtyLbl" class="lbl">Quantity</label><input id="stkQty" type="number" step="0.1" class="inp" placeholder="500" /></div>
+            <div id="stkTargetWrap"><label id="stkTargetLbl" class="lbl">Supplier</label><input id="stkTarget" class="inp" placeholder="SCG Phnom Penh" /></div>
+          </div>
+          <div id="stkToSiteWrap" class="hidden">
+            <label class="lbl">Transfer Destination Site</label>
+            <select id="stkToSite" class="inp"></select>
+          </div>
+          <div id="stkPoPriceWrap" class="hidden">
+            <label class="lbl">Est. Unit Price ($) — optional</label>
+            <input id="stkPoPrice" type="number" step="0.01" class="inp" placeholder="Blank = use Sheet price" />
+          </div>
+          <label class="lbl">Remark / Delivery Note #</label>
+          <input id="stkRemark" class="inp" placeholder="DN-1225 / Deliver before 08:00" />
+          <label class="lbl">Delivery Slip Photo (optional)</label>
+          <input id="stkSlipInp" type="file" accept="image/*" capture="environment" class="inp" />
+          <button id="btnStkMove" type="button" class="btn-primary btn-teal" style="margin-top:10px;" onclick="submitStockMovement(this)">Record Stock-In (+)</button>
+        </div>
+      </section>
 
-    const navBtns = document.querySelectorAll(".nav-btn");
-    const sections = document.querySelectorAll(".section");
+      <!-- ==================== PANE: QUALITY & SAFETY TICKETS ==================== -->
+      <section id="pane-tkt" class="pane">
+        <div class="card">
+          <div class="card-hdr"><span>➕ Open New Quality / Safety Ticket</span></div>
+          <div class="seg">
+            <button id="tktDefBtn" type="button" class="active-amber" onclick="setTicketKind('defect')">🔧 QC Defect (3-Day SLA)</button>
+            <button id="tktSafeBtn" type="button" onclick="setTicketKind('safety')">🚨 Safety Stop-Work Alert</button>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Linked BOQ Task</label><select id="tktBoq" class="inp"></select></div>
+            <div><label class="lbl">Assigned Team</label>
+              <select id="tktTeam" class="inp"><option>Concrete</option><option>Rebar</option><option>Masonry</option><option>MEP</option><option>Safety</option></select>
+            </div>
+          </div>
+          <label class="lbl">Defect / Hazard Description</label>
+          <textarea id="tktDetail" class="inp" rows="2" placeholder="Describe honeycomb, crack, missing PPE, or scaffold hazard..."></textarea>
+          <label class="lbl">Camera Proof (optional)</label>
+          <input id="tktPhotoInp" type="file" accept="image/*" capture="environment" class="inp" />
+          <button id="btnSaveTkt" type="button" class="btn-primary btn-danger" style="margin-top:10px;" onclick="saveTicketWeb(this)">Open 3-Day QC Defect Ticket</button>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span>🚨 Open Tickets</span><span id="openTktCnt" class="pill pill-red">0</span></div>
+          <div id="openTicketList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
 
-    function switchTab(tabId) {
-      navBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
-      sections.forEach(s => s.classList.toggle("active", s.id === "tab-" + tabId));
+<!-- Mobile Bottom Nav (Shown for Non-Engineer Roles) -->
+<nav id="mobileMgrNav" class="m-nav"></nav>
+
+<script>
+/* ============================================================================
+ * 1. CONFIG & QA BUG RECORDER
+ * ============================================================================ */
+function getApiUrl() {
+  const saved = localStorage.getItem('DACMEP_CUSTOM_API_URL') || '';
+  if (saved && saved.indexOf('https://script.google.com') === 0) return saved;
+  const cfg = (window.DACMEP_CONFIG && window.DACMEP_CONFIG.API_URL) || '';
+  return cfg;
+}
+function isApiConfigured() {
+  const u = getApiUrl();
+  return Boolean(u && u.indexOf('https://script.google.com') === 0);
+}
+
+const QA_LOGS = [];
+function logQaEvent(kind, detail) {
+  QA_LOGS.push({
+    time: new Date().toLocaleTimeString([], { hour12: false }),
+    kind: kind,
+    role: (APP.user && APP.user.roles ? APP.user.roles.join(',') : 'none'),
+    tab: APP.activeTab || 'boot',
+    mode: APP.demoMode ? 'DEMO' : 'LIVE',
+    detail: String(detail || '')
+  });
+  const btn = document.getElementById('bugBtn');
+  if (btn) btn.textContent = '🐛 QA Log (' + QA_LOGS.length + ')';
+}
+
+window.onerror = function (msg, src, line) {
+  logQaEvent('JS_ERROR', msg + ' (line ' + line + ')');
+};
+window.addEventListener('unhandledrejection', function (e) {
+  logQaEvent('PROMISE_ERR', e.reason ? (e.reason.message || String(e.reason)) : 'Unknown rejection');
+});
+
+function openBugModal() {
+  document.getElementById('bugModalOverlay').classList.remove('hidden');
+  renderBugLogText();
+}
+function closeBugModal() {
+  document.getElementById('bugModalOverlay').classList.add('hidden');
+}
+function addManualBugNote() {
+  const inp = document.getElementById('manualBugNote');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  logQaEvent('USER_NOTE', txt);
+  inp.value = '';
+  renderBugLogText();
+  showToast('Added note to QA Report');
+}
+function renderBugLogText() {
+  const lines = [
+    '=== DACMEP v11.0 QA TEST REPORT ===',
+    'Date: ' + new Date().toISOString(),
+    'Mode: ' + (APP.demoMode ? 'OFFLINE DEMO' : 'LIVE SERVER'),
+    'Active Role: ' + (APP.user.roles || []).join(', '),
+    'Active Screen: ' + (APP.activeTab || 'home'),
+    '-----------------------------------'
+  ];
+  if (!QA_LOGS.length) {
+    lines.push('No errors recorded yet! Add a note above if you spot a UI or workflow tweak.');
+  } else {
+    QA_LOGS.forEach((l, i) => {
+      lines.push((i + 1) + '. [' + l.time + '] [' + l.kind + '] [Role:' + l.role + ' | Tab:' + l.tab + '] ' + l.detail);
+    });
+  }
+  document.getElementById('bugReportText').value = lines.join('\n');
+}
+function copyBugReport() {
+  const el = document.getElementById('bugReportText');
+  el.select();
+  navigator.clipboard ? navigator.clipboard.writeText(el.value).then(() => showToast('✅ Copied QA Report! Paste it in chat.')) : (document.execCommand('copy'), showToast('✅ Copied QA Report!'));
+}
+function clearBugLog() {
+  QA_LOGS.length = 0;
+  document.getElementById('bugBtn').textContent = '🐛 QA Log (0)';
+  renderBugLogText();
+}
+
+/* ============================================================================
+ * 2. APPLICATION STATE & ANTI-SPAM LOCK ENGINE
+ * ============================================================================ */
+const APP = {
+  demoMode: false,
+  activeTab: 'se-home',
+  webToken: localStorage.getItem('DACMEP_WEB_TOKEN') || '',
+  initData: (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '',
+  currentSite: 'Site A',
+  date: new Date().toISOString().slice(0, 10),
+  usdToKhrRate: 4100,
+  user: { id: '', name: 'DACMEP User', roles: ['SITE_ENGINEER'], isManager: false },
+  sites: [],
+  boqItems: [],
+  workers: [],
+  stock: [],
+  pendingRequests: [],
+  openTickets: [],
+  reportAlert: null,
+  gpsStatus: 'Not checked in',
+  tasks: [],
+  stockFilter: 'all',
+  stockMode: 'in',
+  ticketKind: 'defect',
+  ganttView: 'wbs',
+  inboxMode: 'review',
+  dashCache: null,
+  qsCache: null,
+  hrCache: null,
+  subconCache: null
+};
+
+const LOCKED_ACTIONS = {};
+let sCurveChart = null;
+let costDonutChart = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function apiGet(params) {
+  const qs = new URLSearchParams(Object.assign({}, params, { initData: APP.initData || '', webToken: APP.webToken || '' }));
+  const res = await fetch(getApiUrl() + '?' + qs.toString(), { method: 'GET' });
+  const data = await res.json();
+  if (!data || !data.ok) logQaEvent('API_GET_ERR', (params.api || 'get') + ': ' + (data && (data.error || data.message) || 'Unknown'));
+  return data;
+}
+async function apiPost(payload) {
+  const body = Object.assign({}, payload, { initData: APP.initData || '', webToken: APP.webToken || '' });
+  const res = await fetch(getApiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!data || !data.ok) logQaEvent('API_POST_ERR', (payload.api || 'post') + ': ' + (data && (data.error || data.message) || 'Unknown'));
+  return data;
+}
+
+async function safeLockedPost(btnEl, actionKey, payload) {
+  if (LOCKED_ACTIONS[actionKey]) {
+    showToast('⏳ Processing previous tap — duplicate blocked.');
+    return { ok: false, ignored: true };
+  }
+  LOCKED_ACTIONS[actionKey] = true;
+  const orig = btnEl ? btnEl.innerHTML : '';
+  if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '⏳ Processing...'; }
+  try {
+    if (APP.demoMode) {
+      await new Promise(r => setTimeout(r, 380));
+      return handleDemoPost(payload);
     }
+    const reqId = actionKey + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    return await apiPost(Object.assign({}, payload, { clientReqId: reqId }));
+  } catch (err) {
+    logQaEvent('NET_ERR', (payload.api || actionKey) + ': ' + err.message);
+    return { ok: false, message: 'Network error: ' + err.message };
+  } finally {
+    setTimeout(() => {
+      LOCKED_ACTIONS[actionKey] = false;
+      if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = orig; }
+    }, 1000);
+  }
+}
 
-    function applyRole(roleKey) {
-      const cfg = ROLE_CONFIG[roleKey];
-      document.getElementById("roleLabel").textContent = cfg.label;
-      document.getElementById("scopeBadge").textContent = "Scope: " + cfg.scope;
-      document.getElementById("dashScopeBadge").textContent = cfg.scope;
-      document.getElementById("channelHint").textContent = cfg.channel;
-
-      navBtns.forEach(btn => {
-        btn.classList.toggle("hidden", !cfg.tabs.includes(btn.dataset.tab));
-      });
-
-      const toggleGroup = (selector, enabled) => {
-        document.querySelectorAll(selector).forEach(el => {
-          el.style.display = enabled ? "inline-flex" : "none";
-        });
+function compressImageFile(file, maxW) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, (maxW || 1100) / img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.72));
       };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
-      toggleGroup(".role-write-boq", cfg.perms.boq);
-      toggleGroup(".role-raise-mr", cfg.perms.mr);
-      toggleGroup(".role-submit-pdf", cfg.perms.pdf);
-      toggleGroup(".role-open-defect", cfg.perms.openDefect);
-      toggleGroup(".role-fix-defect", cfg.perms.fixDefect);
-      toggleGroup(".role-close-defect", cfg.perms.closeDefect);
-      toggleGroup(".role-report-hazard", cfg.perms.hazard);
-      toggleGroup(".role-rpt-step1", cfg.perms.rpt1);
-      toggleGroup(".role-rpt-step2", cfg.perms.rpt2);
-      toggleGroup(".role-rpt-step3", cfg.perms.rpt3);
+/* ============================================================================
+ * 3. BOOT, ROLE PERMISSIONS & CLEAN MENU ROUTING
+ * ============================================================================ */
+function getPrimaryRole() {
+  const roles = (APP.user.roles || []).map(r => String(r).toUpperCase());
+  if (roles.includes('GM') || roles.includes('PM') || roles.includes('ALL')) return 'GM';
+  if (roles.includes('QS') || roles.includes('PROCUREMENT')) return 'QS';
+  if (roles.includes('HR') || roles.includes('ACCOUNTANT')) return 'HR';
+  if (roles.includes('SITE_MANAGER')) return 'SITE_MANAGER';
+  if (roles.includes('STOREKEEPER') || roles.includes('STOCK')) return 'STOREKEEPER';
+  return 'SITE_ENGINEER';
+}
 
-      switchTab(cfg.defaultTab);
+const ROLE_TABS = {
+  SITE_ENGINEER: [], // Uses isolated 3-card hub (no clutter!)
+  STOREKEEPER: ['stock', 'tkt'],
+  SITE_MANAGER: ['inbox', 'eng', 'tkt', 'subcon', 'gantt'],
+  QS: ['qs', 'subcon', 'gantt', 'inbox'],
+  HR: ['hr', 'inbox'],
+  GM: ['dash', 'gantt', 'inbox', 'qs', 'subcon', 'hr', 'eng', 'stock', 'tkt']
+};
+
+const TAB_META = {
+  dash: { icon: '📊', lbl: 'Dash' }, gantt: { icon: '📅', lbl: 'Gantt' }, inbox: { icon: '📥', lbl: 'Review' },
+  qs: { icon: '📐', lbl: 'QS' }, subcon: { icon: '🤝', lbl: 'Subcon' }, hr: { icon: '💵', lbl: 'HR/Pay' },
+  eng: { icon: '👷', lbl: 'Report' }, stock: { icon: '🧱', lbl: 'Stock' }, tkt: { icon: '🚨', lbl: 'QC/Safe' }
+};
+
+function saveInlineApiUrl() {
+  const val = document.getElementById('inlineApiUrlInp').value.trim();
+  if (!val || val.indexOf('https://script.google.com') !== 0) {
+    showToast('URL must start with https://script.google.com');
+    return;
+  }
+  localStorage.setItem('DACMEP_CUSTOM_API_URL', val);
+  showToast('✅ API URL saved! Connecting...');
+  boot();
+}
+
+async function boot(siteOpt) {
+  if (window.Telegram && window.Telegram.WebApp) {
+    try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
+  }
+  if (!isApiConfigured()) {
+    document.getElementById('apiSetupBox').classList.remove('hidden');
+    document.getElementById('loginOverlay').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('syncPill').textContent = '⚡ Syncing...';
+  try {
+    const res = await apiGet({ api: 'boot', site: siteOpt || APP.currentSite || '' });
+    if (!res || !res.ok) {
+      if (res && res.authError) {
+        document.getElementById('loginOverlay').classList.remove('hidden');
+        document.getElementById('loginErr').textContent = res.error || 'Please sign in.';
+        return;
+      }
+      showToast(res ? (res.error || res.message || 'Load failed') : 'Server unreachable');
+      return;
     }
+    hydrateApp(res);
+  } catch (err) {
+    logQaEvent('BOOT_ERR', err.message);
+    document.getElementById('loginOverlay').classList.remove('hidden');
+    document.getElementById('loginErr').textContent = 'Cannot reach server: ' + err.message;
+  }
+}
 
-    function notify(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+function hydrateApp(data) {
+  APP.company = data.company || 'DACMEP Construction Co., Ltd.';
+  APP.date = data.date || APP.date;
+  APP.usdToKhrRate = Number(data.usdToKhrRate) || 4100;
+  APP.user = data.user || APP.user;
+  APP.sites = data.sites || [];
+  APP.currentSite = data.currentSite || APP.currentSite;
+  APP.boqItems = data.boqItems || [];
+  APP.workers = data.workers || [];
+  APP.stock = data.stock || [];
+  APP.pendingRequests = data.pendingRequests || [];
+  APP.openTickets = data.openTickets || [];
+  APP.reportAlert = data.reportAlert || null;
+  APP.gpsStatus = data.gpsStatus || 'Not checked in';
+
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('userSub').textContent = APP.user.name + ' • ' + APP.currentSite;
+  document.getElementById('datePill').textContent = '📅 ' + APP.date;
+  document.getElementById('syncPill').textContent = APP.demoMode ? '🧪 Demo Mode' : '🔒 Live Synced';
+  document.getElementById('sbUserName').textContent = APP.user.name;
+  document.getElementById('sbUserRole').textContent = (APP.user.roles || []).join(', ');
+  if (APP.webToken) {
+    document.getElementById('hdrLogoutBtn').classList.remove('hidden');
+    document.getElementById('sbLogoutBtn').classList.remove('hidden');
+  }
+
+  const sc = document.getElementById('siteControl');
+  if (APP.sites.length > 1 && !APP.user.lockedSite) {
+    sc.innerHTML = '<select class="site-select" onchange="onSiteChange(this.value)">' +
+      APP.sites.map(s => `<option value="${esc(s.code)}" ${s.code===APP.currentSite?'selected':''}>🏗️ ${esc(s.code)}</option>`).join('') +
+      '</select>';
+  } else {
+    sc.innerHTML = `<span class="h-pill">🏗️ ${esc(APP.currentSite)}</span>`;
+  }
+
+  if (Array.isArray(data.todayTasks) && data.todayTasks.length) {
+    APP.tasks = data.todayTasks.map(t => ({
+      boqId: t.boqId, todayQty: t.todayDone || 0, qcStatus: t.qcStatus || 'Pending',
+      qcInspector: t.qcInspector || '', qcSignOffUrl: t.qcSignOffUrl || '', qcSignOffBase64: '',
+      materialsUsed: t.materialsUsed || [], requests: t.requests || [], labor: t.labor || [],
+      issues: t.issues || '', note: t.notes || '', photos: []
+    }));
+  } else {
+    loadDraftLocal();
+    if (!APP.tasks.length && APP.boqItems.length) addTaskByBoqId(APP.boqItems[0].id, true);
+  }
+
+  populateFormSelects();
+  applyRoleLayout();
+  renderEngineeringReport();
+  updateSeHomeBadges();
+}
+
+function onSiteChange(siteCode) {
+  APP.currentSite = siteCode;
+  if (APP.demoMode) { showToast('Switched to ' + siteCode); openTab(APP.activeTab); }
+  else boot(siteCode);
+}
+
+function populateFormSelects() {
+  const matOpts = APP.stock.map(m => `<option value="${esc(m.material)}">${esc(m.material)} (${esc(m.unit)})</option>`).join('');
+  document.getElementById('stkMat').innerHTML = matOpts || '<option>Cement</option>';
+  document.getElementById('stkToSite').innerHTML = APP.sites.filter(s => s.code !== APP.currentSite).map(s => `<option value="${esc(s.code)}">${esc(s.code)}</option>`).join('') || '<option>Site B</option>';
+  document.getElementById('tktBoq').innerHTML = APP.boqItems.map(b => `<option value="${esc(b.id)}">${esc(b.id)} — ${esc(b.desc)}</option>`).join('');
+}
+
+function applyRoleLayout() {
+  const role = getPrimaryRole();
+  const allowed = ROLE_TABS[role] || [];
+  const isSe = role === 'SITE_ENGINEER';
+
+  document.getElementById('desktopSidebar').classList.toggle('hidden', isSe);
+  const mNav = document.getElementById('mobileMgrNav');
+  mNav.classList.toggle('nav-visible', !isSe);
+
+  // Filter sidebar items strictly to this role's allowed tabs
+  Object.keys(TAB_META).forEach(t => {
+    const el = document.getElementById('sb-' + t);
+    if (el) el.classList.toggle('hidden', !allowed.includes(t));
+  });
+  document.getElementById('sbSecExec').classList.toggle('hidden', !['dash', 'gantt', 'inbox'].some(t => allowed.includes(t)));
+  document.getElementById('sbSecComm').classList.toggle('hidden', !['qs', 'subcon', 'hr'].some(t => allowed.includes(t)));
+  document.getElementById('sbSecField').classList.toggle('hidden', !['eng', 'stock', 'tkt'].some(t => allowed.includes(t)));
+
+  // Build mobile bottom nav for this role
+  mNav.innerHTML = allowed.slice(0, 6).map(t =>
+    `<button id="mn-${t}" onclick="openTab('${t}')"><span>${TAB_META[t].icon}</span>${TAB_META[t].lbl}</button>`
+  ).join('');
+
+  // Hide HR management controls when Site Engineer views read-only payroll
+  document.getElementById('hrMgmtSection').classList.toggle('hidden', isSe);
+  document.getElementById('payrollMgrBtns').classList.toggle('hidden', isSe);
+
+  if (isSe) {
+    openSeHome();
+  } else {
+    document.getElementById('seBackBar').classList.add('hidden');
+    openTab(allowed[0] || 'dash');
+  }
+}
+
+function openSeHome() {
+  APP.activeTab = 'se-home';
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-se-home').classList.add('active');
+  document.getElementById('seBackBar').classList.add('hidden');
+  updateSeHomeBadges();
+}
+function openSeModule(mod) {
+  document.getElementById('seBackBar').classList.remove('hidden');
+  openTab(mod);
+}
+
+function openTab(tab) {
+  APP.activeTab = tab;
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('pane-' + tab);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.sb-item, .m-nav button').forEach(b => b.classList.remove('active'));
+  const sb = document.getElementById('sb-' + tab);
+  const mn = document.getElementById('mn-' + tab);
+  if (sb) sb.classList.add('active');
+  if (mn) mn.classList.add('active');
+
+  if (tab === 'dash') loadDashboardAnalytics();
+  if (tab === 'gantt') renderGanttAndWbs();
+  if (tab === 'inbox') loadManagerInbox();
+  if (tab === 'qs') loadQsWorkspace();
+  if (tab === 'subcon') loadSubconWorkspace();
+  if (tab === 'hr') loadHrWorkspace();
+  if (tab === 'stock') renderStockTab();
+  if (tab === 'tkt') renderTicketsTab();
+}
+
+function updateSeHomeBadges() {
+  document.getElementById('seHeroName').textContent = APP.user.name;
+  document.getElementById('seHeroSite').textContent = APP.currentSite + ' • ' + APP.date;
+  document.getElementById('seHomeGpsPill').textContent = '📍 GPS: ' + APP.gpsStatus;
+  document.getElementById('gpsStatusBanner').textContent = APP.gpsStatus;
+  document.getElementById('seHomeRptPill').textContent = '📋 Report: ' + (APP.reportAlert ? APP.reportAlert.status : 'Draft');
+}
+
+/* ============================================================================
+ * 4. WEB LOGIN / LOGOUT
+ * ============================================================================ */
+async function submitWebLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const errEl = document.getElementById('loginErr');
+  errEl.textContent = '';
+  if (!isApiConfigured()) { errEl.textContent = 'Save your Google Apps Script /exec URL first, or try Demo Mode.'; return; }
+  if (!u || !p) { errEl.textContent = 'Enter both username and password.'; return; }
+  const btn = document.getElementById('btnWebLogin');
+  btn.disabled = true; btn.textContent = '⏳ Signing in...';
+  try {
+    const res = await apiPost({ api: 'web_login', username: u, password: p });
+    if (!res.ok) { errEl.textContent = res.error || 'Login failed.'; return; }
+    APP.webToken = res.webToken;
+    localStorage.setItem('DACMEP_WEB_TOKEN', res.webToken);
+    boot();
+  } catch (e) {
+    errEl.textContent = 'Connection error: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In (Live Server)';
+  }
+}
+function webLogout() {
+  APP.webToken = '';
+  localStorage.removeItem('DACMEP_WEB_TOKEN');
+  location.reload();
+}
+
+/* ============================================================================
+ * 5. SITE ENGINEER: DAILY SITE REPORT (ALL-IN-ONE TASK PAGE)
+ * ============================================================================ */
+function getBoqById(id) {
+  return APP.boqItems.find(b => b.id === id) || { id: id, desc: id, zone: '', unit: 'unit', totalQty: 0, prevDone: 0, remaining: 0, materials: [] };
+}
+function openBoqPicker() { document.getElementById('boqPickerOverlay').classList.remove('hidden'); renderBoqPickerList(); }
+function closeBoqPicker() { document.getElementById('boqPickerOverlay').classList.add('hidden'); }
+
+function renderBoqPickerList() {
+  const q = (document.getElementById('boqSearchInp').value || '').toLowerCase();
+  const hideDone = document.getElementById('boqHideDone').checked;
+  const used = new Set(APP.tasks.map(t => t.boqId));
+  const list = APP.boqItems.filter(b => {
+    if (hideDone && b.totalQty > 0 && b.prevDone >= b.totalQty) return false;
+    if (q && !(b.id + ' ' + b.desc + ' ' + b.zone).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('boqMatchCnt').textContent = list.length + ' tasks';
+  document.getElementById('boqPickerList').innerHTML = list.map(b => {
+    const added = used.has(b.id);
+    return `<div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div><b>${esc(b.id)} — ${esc(b.desc)}</b><div style="font-size:11.5px;color:#64748b;">${esc(b.zone)} • ${b.prevDone}/${b.totalQty} ${esc(b.unit)}</div></div>
+      <button type="button" class="qbtn-sm ${added ? '' : 'qbtn-teal'}" ${added ? 'disabled' : ''} onclick="addTaskByBoqId('${esc(b.id)}')">${added ? 'Added' : '+ Add'}</button>
+    </div>`;
+  }).join('') || '<div style="text-align:center;color:#64748b;padding:16px;">No matching BOQ tasks.</div>';
+}
+
+function addTaskByBoqId(boqId, silent) {
+  if (APP.tasks.some(t => t.boqId === boqId)) return;
+  const b = getBoqById(boqId);
+  APP.tasks.push({
+    boqId: boqId, todayQty: '', qcStatus: 'Pending', qcInspector: '', qcSignOffUrl: '', qcSignOffBase64: '',
+    materialsUsed: (b.materials || []).map(m => ({ material: m.material, unit: m.unit, qty: '' })),
+    requests: [], labor: [], issues: '', note: '', photos: []
+  });
+  closeBoqPicker(); saveDraftLocal(); renderEngineeringReport();
+  if (!silent) showToast('Added ' + boqId);
+}
+function removeTaskCard(idx) { APP.tasks.splice(idx, 1); saveDraftLocal(); renderEngineeringReport(); }
+
+function renderEngineeringReport() {
+  const banner = document.getElementById('engReportBanner');
+  if (APP.reportAlert && APP.reportAlert.status === 'Rejected') {
+    banner.innerHTML = `<div class="card" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;"><b>↩ Returned for Fix (${esc(APP.reportAlert.reportId)}):</b> ${esc(APP.reportAlert.returnNote || 'Check quantities & QC paper.')}</div>`;
+  } else if (APP.reportAlert && APP.reportAlert.status) {
+    banner.innerHTML = `<div class="card" style="background:#f0fdf4;border-color:#86efac;color:#166534;"><b>📋 Today's Report (${esc(APP.reportAlert.reportId || 'Draft')}):</b> ${esc(APP.reportAlert.status)}</div>`;
+  } else { banner.innerHTML = ''; }
+
+  const box = document.getElementById('taskCardsContainer');
+  if (!APP.tasks.length) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;padding:24px;">Tap <b>+ Add BOQ Task</b> below to start today\'s report.</div>';
+    return;
+  }
+
+  const matOpts = APP.stock.map(m => `<option value="${esc(m.material)}">${esc(m.material)} (${esc(m.unit)})</option>`).join('');
+
+  box.innerHTML = APP.tasks.map((task, idx) => {
+    const b = getBoqById(task.boqId);
+    const total = Number(b.totalQty) || 0, prev = Number(b.prevDone) || 0;
+    const remBefore = Math.max(0, Math.round((total - prev) * 100) / 100);
+    const todayVal = Number(task.todayQty) || 0;
+    const newTotal = Math.round((prev + todayVal) * 100) / 100;
+    const remAfter = Math.round((total - newTotal) * 100) / 100;
+    const pctBefore = total > 0 ? Math.min(100, (prev / total) * 100) : 0;
+    const pctToday = total > 0 ? Math.min(100 - pctBefore, (todayVal / total) * 100) : 0;
+    const isOver = total > 0 && newTotal > total;
+
+    const assignedElsewhere = new Set();
+    APP.tasks.forEach((other, oIdx) => {
+      if (oIdx !== idx) (other.labor || []).forEach(lw => { if (lw.workUnit > 0) assignedElsewhere.add(lw.id); });
+    });
+
+    return `<div class="task-card">
+      <div class="task-hdr">
+        <div>
+          <span class="pill pill-teal">${esc(b.id)}</span>
+          <div style="font-weight:800;font-size:14.5px;margin-top:4px;">${esc(b.desc)}</div>
+          <div style="font-size:11.5px;color:#64748b;">${esc(b.zone || APP.currentSite)}</div>
+        </div>
+        <button type="button" class="qbtn-sm qbtn-danger" onclick="removeTaskCard(${idx})">Remove</button>
+      </div>
+
+      <div class="task-sec">
+        <div class="sec-title"><span>1. Work Progress (Split Status)</span><span>Unit: ${esc(b.unit)}</span></div>
+        <div class="grid3">
+          <div class="stat-box sb-total"><div class="k">BOQ Total</div><div class="v">${total} ${esc(b.unit)}</div></div>
+          <div class="stat-box sb-done"><div class="k">Achieved</div><div class="v">${prev} ${esc(b.unit)}</div></div>
+          <div class="stat-box sb-rem"><div class="k">Remaining</div><div class="v">${remBefore} ${esc(b.unit)}</div></div>
+        </div>
+        <div class="seg-bar">
+          <div style="width:${pctBefore}%;background:#16a34a;"></div>
+          <div id="barToday-${idx}" style="width:${pctToday}%;background:#0ea5e9;"></div>
+        </div>
+        <label class="lbl">Done Today (${esc(b.unit)})</label>
+        <input type="number" step="0.1" min="0" class="inp" value="${esc(task.todayQty)}" placeholder="Enter completed qty today..." oninput="onTodayQtyInput(${idx}, this.value)" />
+        <div id="ledger-${idx}" class="ledger ${isOver ? 'over' : ''}">
+          <div class="ledger-row"><span>Achieved Before + Done Today:</span><strong>${prev} + ${todayVal} = ${newTotal} ${esc(b.unit)}</strong></div>
+          <div class="ledger-row"><span>${isOver ? '⚠️ OVER BOQ BY:' : 'Remaining After Today:'}</span><span>${isOver ? Math.abs(remAfter) : remAfter} ${esc(b.unit)}</span></div>
+        </div>
+      </div>
+
+      <div class="task-sec">
+        <div class="sec-title"><span>2. External QC / QS / Audit Sign-Off Paper</span></div>
+        <div class="grid2">
+          <div><label class="lbl">QC Status</label>
+            <select class="inp" onchange="APP.tasks[${idx}].qcStatus=this.value;saveDraftLocal();">
+              <option ${task.qcStatus==='Pending'?'selected':''}>Pending</option>
+              <option ${task.qcStatus==='Waiting External QC'?'selected':''}>Waiting External QC</option>
+              <option ${task.qcStatus==='Pass (Signed)'?'selected':''}>Pass (Signed)</option>
+              <option ${task.qcStatus==='Fail / Redo'?'selected':''}>Fail / Redo</option>
+            </select>
+          </div>
+          <div><label class="lbl">Checked By (QC / QS / Audit)</label>
+            <input class="inp" value="${esc(task.qcInspector)}" placeholder="e.g. Consultant QC" oninput="APP.tasks[${idx}].qcInspector=this.value;saveDraftLocal();" />
+          </div>
+        </div>
+        <label class="lbl">Upload Signed Inspection Paper Photo</label>
+        <input type="file" accept="image/*" capture="environment" class="inp" onchange="uploadQcPaper(${idx}, this)" />
+        <div id="qcPaperLbl-${idx}" style="font-size:11.5px;font-weight:700;margin-top:5px;color:${(task.qcSignOffBase64 || task.qcSignOffUrl) ? '#15803d' : '#64748b'};">
+          ${(task.qcSignOffBase64 || task.qcSignOffUrl) ? '✅ Signed QC inspection sheet attached' : 'No signed sheet attached yet'}
+        </div>
+      </div>
+
+      <div class="task-sec">
+        <div class="sec-title"><span>3. Material Usage Today</span></div>
+        ${(task.materialsUsed || []).map((m, mIdx) => `
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+            <span style="flex:1;font-weight:700;font-size:13px;">${esc(m.material)}</span>
+            <input type="number" step="0.1" min="0" class="inp" style="width:110px;" value="${esc(m.qty)}" placeholder="Qty" oninput="APP.tasks[${idx}].materialsUsed[${mIdx}].qty=this.value;saveDraftLocal();" />
+            <span style="font-size:12px;color:#64748b;width:42px;">${esc(m.unit || '')}</span>
+          </div>`).join('') || '<div style="font-size:12px;color:#64748b;">No BOQ materials linked.</div>'}
+      </div>
+
+      <div class="task-sec">
+        <div class="sec-title"><span>4. Material Request (Anti-Spam Locked)</span></div>
+        <div class="grid2">
+          <div><label class="lbl">Material</label><select id="reqMat-${idx}" class="inp">${matOpts || '<option>Cement</option>'}</select></div>
+          <div><label class="lbl">Request Qty</label><input id="reqQty-${idx}" type="number" step="0.1" min="0" class="inp" placeholder="e.g. 50" /></div>
+        </div>
+        <label class="lbl">Remark / Needed Time</label>
+        <input id="reqRem-${idx}" class="inp" placeholder="Needed tomorrow 08:00" />
+        <button type="button" class="qbtn qbtn-teal" style="margin-top:8px;width:100%;" onclick="sendMaterialRequest(${idx}, this)">📦 Send Material Request (Locked 1-Tap)</button>
+        ${(task.requests || []).map(r => `<div style="font-size:12px;background:#f0fdfa;border:1px solid #bfdbfe;border-radius:8px;padding:6px 9px;margin-top:6px;display:flex;justify-content:space-between;"><span><b>${esc(r.prId)}</b> • ${esc(r.material)}: ${r.qty} ${esc(r.unit || '')}</span><span style="color:#1d4ed8;font-weight:800;">Locked ✓</span></div>`).join('')}
+      </div>
+
+      <div class="task-sec">
+        <div class="sec-title"><span>5. Crew Attendance (Ghost-Worker Guardrail)</span></div>
+        ${APP.workers.map(w => {
+          const rec = (task.labor || []).find(x => x.id === w.id);
+          const wu = rec ? rec.workUnit : 0, ot = rec ? rec.otHours : 0, br = rec ? rec.borrowUsd : 0;
+          const conflict = assignedElsewhere.has(w.id);
+          const cls = wu >= 1 ? 'wu-1' : (wu === 0.5 ? 'wu-05' : 'wu-0');
+          const lbl = wu >= 1 ? 'Full (1.0)' : (wu === 0.5 ? 'Half (0.5)' : 'Off (0)');
+          return `<div class="w-row">
+            <div style="min-width:130px;"><b>${esc(w.name)}</b><div style="font-size:11px;color:${conflict?'#dc2626':'#64748b'};">${esc(w.position)} ${conflict?'• ⚠️ On another task':''}</div></div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button type="button" class="w-unit-btn ${cls}" ${conflict?'disabled':''} onclick="cycleWorkerUnit(${idx},'${esc(w.id)}')">${lbl}</button>
+              <input type="number" min="0" max="12" step="0.5" class="inp" style="width:58px;padding:5px;" value="${ot||''}" placeholder="OT" onchange="updateWorkerField(${idx},'${esc(w.id)}','otHours',this.value)" />
+              <input type="number" min="0" step="1" class="inp" style="width:62px;padding:5px;" value="${br||''}" placeholder="$Bor" onchange="updateWorkerField(${idx},'${esc(w.id)}','borrowUsd',this.value)" />
+            </div>
+          </div>`;
+        }).join('') || '<div style="font-size:12px;color:#64748b;">No workers assigned to this site.</div>'}
+      </div>
+
+      <div class="task-sec">
+        <div class="sec-title"><span>6. Site Issues &amp; Progress Photos</span></div>
+        <input class="inp" value="${esc(task.issues)}" placeholder="Delays, shortages, or safety notes..." oninput="APP.tasks[${idx}].issues=this.value;saveDraftLocal();" />
+        <label class="lbl">Attach Progress Photo (max 4)</label>
+        <input type="file" accept="image/*" capture="environment" class="inp" onchange="attachTaskPhoto(${idx}, this)" />
+        <div style="font-size:11.5px;color:#64748b;margin-top:4px;">${(task.photos || []).length} photo(s) attached</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onTodayQtyInput(idx, val) {
+  APP.tasks[idx].todayQty = val; saveDraftLocal();
+  const b = getBoqById(APP.tasks[idx].boqId);
+  const total = Number(b.totalQty) || 0, prev = Number(b.prevDone) || 0, td = Number(val) || 0;
+  const newTotal = Math.round((prev + td) * 100) / 100, remAfter = Math.round((total - newTotal) * 100) / 100;
+  const pctBefore = total > 0 ? Math.min(100, (prev / total) * 100) : 0;
+  const pctToday = total > 0 ? Math.min(100 - pctBefore, (td / total) * 100) : 0;
+  const isOver = total > 0 && newTotal > total;
+  const barT = document.getElementById('barToday-' + idx); if (barT) barT.style.width = pctToday + '%';
+  const led = document.getElementById('ledger-' + idx);
+  if (led) {
+    led.className = 'ledger ' + (isOver ? 'over' : '');
+    led.innerHTML = `<div class="ledger-row"><span>Achieved Before + Done Today:</span><strong>${prev} + ${td} = ${newTotal} ${esc(b.unit)}</strong></div>
+      <div class="ledger-row"><span>${isOver ? '⚠️ OVER BOQ BY:' : 'Remaining After Today:'}</span><span>${isOver ? Math.abs(remAfter) : remAfter} ${esc(b.unit)}</span></div>`;
+  }
+}
+
+async function uploadQcPaper(idx, inputEl) {
+  const f = inputEl.files && inputEl.files[0]; if (!f) return;
+  APP.tasks[idx].qcSignOffBase64 = await compressImageFile(f, 1200);
+  if (APP.tasks[idx].qcStatus === 'Pending') APP.tasks[idx].qcStatus = 'Pass (Signed)';
+  saveDraftLocal();
+  const l = document.getElementById('qcPaperLbl-' + idx);
+  if (l) { l.textContent = '✅ Signed QC inspection sheet attached'; l.style.color = '#15803d'; }
+  showToast('Signed QC paper attached');
+}
+async function attachTaskPhoto(idx, inputEl) {
+  const f = inputEl.files && inputEl.files[0]; if (!f) return;
+  if ((APP.tasks[idx].photos || []).length >= 4) { showToast('Max 4 photos per task'); return; }
+  APP.tasks[idx].photos.push(await compressImageFile(f, 1100));
+  renderEngineeringReport(); showToast('Photo attached');
+}
+function cycleWorkerUnit(ti, wid) {
+  const t = APP.tasks[ti]; let r = t.labor.find(x => x.id === wid);
+  if (!r) { r = { id: wid, workUnit: 0, otHours: 0, borrowUsd: 0 }; t.labor.push(r); }
+  r.workUnit = r.workUnit === 0 ? 1 : (r.workUnit === 1 ? 0.5 : 0);
+  if (r.workUnit === 0) r.otHours = 0;
+  saveDraftLocal(); renderEngineeringReport();
+}
+function updateWorkerField(ti, wid, f, val) {
+  const t = APP.tasks[ti]; let r = t.labor.find(x => x.id === wid);
+  if (!r) { r = { id: wid, workUnit: 1, otHours: 0, borrowUsd: 0 }; t.labor.push(r); }
+  r[f] = Number(val) || 0; saveDraftLocal();
+}
+async function sendMaterialRequest(idx, btnEl) {
+  const task = APP.tasks[idx];
+  const mat = document.getElementById('reqMat-' + idx).value;
+  const qty = Number(document.getElementById('reqQty-' + idx).value) || 0;
+  const rem = document.getElementById('reqRem-' + idx).value.trim();
+  if (!mat || qty <= 0) { showToast('Enter quantity > 0'); return; }
+  const stk = APP.stock.find(m => m.material.toLowerCase() === mat.toLowerCase());
+  const unit = stk ? stk.unit : 'pcs';
+  const res = await safeLockedPost(btnEl, 'mr_' + task.boqId + '_' + mat, {
+    api: 'create_material_request', site: APP.currentSite, date: APP.date, boqId: task.boqId, material: mat, qty: qty, unit: unit, remark: rem
+  });
+  if (res.ignored) return;
+  if (!res.ok) { showToast(res.message || 'Request failed'); return; }
+  task.requests.push({ prId: res.prId || 'MR-OK', material: mat, qty: qty, unit: unit, remark: rem });
+  document.getElementById('reqQty-' + idx).value = '';
+  document.getElementById('reqRem-' + idx).value = '';
+  saveDraftLocal(); renderEngineeringReport(); showToast(res.message || 'Request sent!');
+}
+async function submitAllTasks(btnEl) {
+  if (!APP.tasks.length) { showToast('Add at least 1 BOQ task first.'); return; }
+  const weather = document.getElementById('weatherInput').value.trim() || 'Sunny';
+  const res = await safeLockedPost(btnEl, 'submit_rpt_' + APP.currentSite, {
+    api: 'submit_tasks_bundle', site: APP.currentSite, date: APP.date, weather: weather, sendPdf: true, syncRemoved: true, tasks: APP.tasks
+  });
+  if (res.ignored) return;
+  if (!res.ok) { showToast(res.message || 'Submit failed'); return; }
+  if (res.boqItems) APP.boqItems = res.boqItems;
+  if (res.reportAlert) APP.reportAlert = res.reportAlert;
+  localStorage.removeItem('DACMEP_DRAFT_' + APP.currentSite + '_' + APP.date);
+  renderEngineeringReport(); updateSeHomeBadges(); showToast(res.message || 'Submitted!');
+}
+function setWeatherChip(val, el) {
+  document.getElementById('weatherInput').value = val;
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on'); saveDraftLocal();
+}
+async function repeatYesterdayTasks() {
+  if (APP.demoMode) { showToast('Loaded yesterday tasks (Demo)'); return; }
+  const res = await apiGet({ api: 'yesterday_tasks', site: APP.currentSite, date: APP.date });
+  if (res && res.ok && Array.isArray(res.tasks) && res.tasks.length) {
+    res.tasks.forEach(t => addTaskByBoqId(t.boqId, true)); showToast('Loaded yesterday tasks');
+  } else showToast('No tasks from yesterday.');
+}
+function saveDraftLocal() {
+  try {
+    const slim = APP.tasks.map(t => Object.assign({}, t, { photos: [], qcSignOffBase64: '' }));
+    localStorage.setItem('DACMEP_DRAFT_' + APP.currentSite + '_' + APP.date, JSON.stringify({
+      weather: document.getElementById('weatherInput') ? document.getElementById('weatherInput').value : '☀️ Sunny', tasks: slim
+    }));
+  } catch (e) {}
+}
+function loadDraftLocal() {
+  try {
+    const raw = localStorage.getItem('DACMEP_DRAFT_' + APP.currentSite + '_' + APP.date);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.weather && document.getElementById('weatherInput')) document.getElementById('weatherInput').value = d.weather;
+    if (Array.isArray(d.tasks)) APP.tasks = d.tasks;
+  } catch (e) {}
+}
+
+/* ============================================================================
+ * 6. PERSONAL GPS CHECK-IN
+ * ============================================================================ */
+function startClock() {
+  const tick = () => { const el = document.getElementById('liveClock'); if (el) el.textContent = new Date().toLocaleTimeString([], { hour12: false }); };
+  tick(); setInterval(tick, 1000);
+}
+async function doStaffGpsCheckIn(btnEl) {
+  if (APP.demoMode) {
+    const res = await safeLockedPost(btnEl, 'gps_in', { api: 'staff_gps_checkin', lat: 10.62, lng: 103.52 });
+    if (res.ok) { APP.gpsStatus = res.gpsStatus; updateSeHomeBadges(); showToast(res.message); }
+    return;
+  }
+  if (!navigator.geolocation) { showToast('GPS unavailable'); return; }
+  btnEl.disabled = true; btnEl.textContent = '📡 Locating...';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    btnEl.disabled = false;
+    const res = await safeLockedPost(btnEl, 'gps_in', { api: 'staff_gps_checkin', site: APP.currentSite, date: APP.date, lat: pos.coords.latitude, lng: pos.coords.longitude });
+    if (res.ok) { APP.gpsStatus = res.status || 'Checked In ✓'; updateSeHomeBadges(); showToast(res.message || 'Checked in!'); }
+    else showToast(res.message || 'GPS failed');
+  }, err => { btnEl.disabled = false; btnEl.textContent = '📍 Tap to GPS Check-In Now'; showToast('GPS error: ' + err.message); }, { enableHighAccuracy: true, timeout: 12000 });
+}
+
+/* ============================================================================
+ * 7. EXECUTIVE DASHBOARD, WBS & GANTT, REPORTS & PDF ARCHIVE
+ * ============================================================================ */
+async function loadDashboardAnalytics() {
+  const data = APP.demoMode ? getDemoDashboard() : await apiGet({ api: 'dashboard_analytics', site: APP.currentSite, date: APP.date });
+  if (!data || !data.ok) return;
+  APP.dashCache = data;
+  const k = data.kpis || {};
+  document.getElementById('dashSpiPill').textContent = 'SPI ' + (k.spi || '1.00');
+  document.getElementById('dashKpiRow').innerHTML = `
+    <div class="ekpi"><div class="ekpi-lbl">Weighted Progress</div><div class="ekpi-val">${k.actualPct||0}%</div><div class="ekpi-sub">Plan ${k.planPct||0}% • Over-BOQ: ${k.overBoqCount||0}</div></div>
+    <div class="ekpi e-blue"><div class="ekpi-lbl">Active Crew</div><div class="ekpi-val">${k.crewPresent||0}/${k.crewTotal||0}</div><div class="ekpi-sub">${k.attendancePct||0}% • OT ${k.otTotal||0}h</div></div>
+    <div class="ekpi e-amber"><div class="ekpi-lbl">Stock &amp; PRs</div><div class="ekpi-val">$${Number(k.stockValueUsd||0).toLocaleString()}</div><div class="ekpi-sub">${k.prPendingCount||0} PRs ($${Number(k.prPendingUsd||0).toLocaleString()})</div></div>
+    <div class="ekpi e-green"><div class="ekpi-lbl">Quality &amp; Safety</div><div class="ekpi-val">${k.openTicketsCount||0} Open</div><div class="ekpi-sub">GPS: ${esc(k.gpsStatus||'N/A')}</div></div>`;
+
+  document.getElementById('dashEvmBar').innerHTML = `
+    <span class="pill">BAC: $${Number(k.bacUsd||0).toLocaleString()}</span>
+    <span class="pill pill-blue">PV: $${Number(k.pvUsd||0).toLocaleString()}</span>
+    <span class="pill pill-teal">EV: $${Number(k.evUsd||0).toLocaleString()}</span>
+    <span class="pill pill-amber">AC: $${Number(k.acUsd||0).toLocaleString()}</span>
+    <span class="pill ${(k.cpi||1)>=1?'pill-green':'pill-red'}">CPI: ${k.cpi||'1.00'}</span>`;
+
+  document.getElementById('dashDivBars').innerHTML = (data.divisions || []).map(d => `
+    <div style="margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span>${esc(d.name)}</span><span>${d.pct}%</span></div>
+      <div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:3px;"><div style="width:${Math.min(100,d.pct)}%;height:100%;background:var(--teal);"></div></div>
+    </div>`).join('') || '<div style="color:#64748b;font-size:12px;">No division data.</div>';
+
+  document.getElementById('dashTeamProd').innerHTML = (data.teamProductivity || []).map(t => `
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px;">
+      <b>${esc(t.team)}</b><span>${t.tasks||0} tasks • <b>${t.pct||0}%</b></span>
+    </div>`).join('') || '<div style="color:#64748b;font-size:12px;">No team metrics.</div>';
+
+  document.getElementById('dashPortfolioBox').innerHTML = (data.overview || []).map(o => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+      <div><b>${esc(o.code)}</b> <span style="font-size:12px;color:#64748b;">(${esc(o.location||'')})</span></div>
+      <span class="pill ${o.light==='green'?'pill-green':(o.light==='amber'?'pill-amber':'pill-red')}">${esc(o.label)}</span>
+    </div>`).join('');
+
+  document.getElementById('dashPhotoRail').innerHTML = (data.recentPhotos || []).map(p => `<a href="${esc(p.url)}" target="_blank"><img src="${esc(p.url)}" alt="Site photo" /></a>`).join('') || '<div style="font-size:12px;color:#64748b;">No recent photos.</div>';
+  document.getElementById('dashRecentReports').innerHTML = (data.reportsArchive || []).slice(0, 3).map(r => `
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #f1f5f9;">
+      <span><b>${esc(r.reportId)}</b> (${esc(r.date)})</span>
+      <span class="pill pill-teal">${esc(r.status)}</span>
+    </div>`).join('');
+
+  const sCtx = document.getElementById('sCurveCanvas');
+  if (sCtx && window.Chart && Array.isArray(data.sCurve)) {
+    if (sCurveChart) sCurveChart.destroy();
+    sCurveChart = new Chart(sCtx, {
+      type: 'line',
+      data: {
+        labels: data.sCurve.map(p => p.label || p.date),
+        datasets: [
+          { label: 'Planned %', data: data.sCurve.map(p => p.plan), borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.3 },
+          { label: 'Actual %', data: data.sCurve.map(p => p.actual), borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.12)', fill: true, tension: 0.3 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+    });
+  }
+
+  const cCtx = document.getElementById('costDonutCanvas');
+  const cats = data.costByCategory || [];
+  const totalCost = cats.reduce((a, c) => a + (Number(c.usd) || 0), 0);
+  document.getElementById('dashCostTotal').textContent = '$' + Math.round(totalCost).toLocaleString();
+  if (cCtx && window.Chart && cats.length) {
+    if (costDonutChart) costDonutChart.destroy();
+    costDonutChart = new Chart(cCtx, {
+      type: 'doughnut',
+      data: {
+        labels: cats.map(c => c.category),
+        datasets: [{ data: cats.map(c => c.usd), backgroundColor: ['#1d4ed8', '#3b82f6', '#d97706', '#7c3aed', '#64748b'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+  }
+}
+
+function setGanttView(mode) {
+  APP.ganttView = mode;
+  document.getElementById('gmWbsBtn').className = mode === 'wbs' ? 'active' : '';
+  document.getElementById('gmChartBtn').className = mode === 'gantt' ? 'active' : '';
+  document.getElementById('wbsGroupsBox').classList.toggle('hidden', mode !== 'wbs');
+  document.getElementById('ganttChartBox').classList.toggle('hidden', mode !== 'gantt');
+  renderGanttAndWbs();
+}
+
+function renderGanttAndWbs() {
+  const q = (document.getElementById('ganttSearch').value || '').toLowerCase();
+  const items = APP.boqItems.filter(b => !q || (b.id + ' ' + b.desc + ' ' + b.zone).toLowerCase().includes(q));
+
+  // WBS Grouped View
+  const groups = {};
+  items.forEach(b => { const z = b.zone || 'General'; if (!groups[z]) groups[z] = []; groups[z].push(b); });
+  document.getElementById('wbsGroupsBox').innerHTML = Object.keys(groups).map(z => `
+    <div class="card">
+      <div class="card-hdr"><span>📂 ${esc(z)}</span><span class="pill pill-teal">${groups[z].length} tasks</span></div>
+      ${groups[z].map(b => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;gap:8px;">
+          <div><b>${esc(b.id)}</b> — ${esc(b.desc)}<div style="font-size:11px;color:#64748b;">${b.planStart||'TBD'} → ${b.planEnd||'TBD'} • ${b.prevDone + (b.todayDone||0)}/${b.totalQty} ${esc(b.unit)}</div></div>
+          <span class="pill ${b.overBoq?'pill-red':((b.pct||0)>=100?'pill-green':'pill-teal')}">${b.pct||0}%</span>
+        </div>`).join('')}
+    </div>`).join('') || '<div class="card">No BOQ tasks match.</div>';
+
+  // Gantt Timeline View
+  const dates = items.flatMap(b => [b.planStart, b.planEnd]).filter(Boolean).map(d => new Date(d).getTime()).filter(n => !isNaN(n));
+  const minT = dates.length ? Math.min(...dates) : Date.now() - 864e5 * 10;
+  const maxT = dates.length ? Math.max(...dates) : Date.now() + 864e5 * 20;
+  const span = Math.max(864e5, maxT - minT);
+  const todayPos = Math.max(0, Math.min(100, ((new Date(APP.date).getTime() - minT) / span) * 100));
+
+  document.getElementById('ganttChartBox').innerHTML = `<div class="card">
+    <div class="card-hdr"><span>📅 BOQ Gantt Schedule (Red Line = Today ${esc(APP.date)})</span></div>
+    ${items.map(b => {
+      const s = b.planStart ? new Date(b.planStart).getTime() : minT;
+      const e = b.planEnd ? new Date(b.planEnd).getTime() : maxT;
+      const left = Math.max(0, Math.min(95, ((s - minT) / span) * 100));
+      const width = Math.max(5, Math.min(100 - left, ((e - s) / span) * 100));
+      return `<div class="gantt-row">
+        <div style="font-size:12px;"><b>${esc(b.id)}</b><div style="color:#64748b;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(b.desc)}</div></div>
+        <div class="gantt-track">
+          <div class="gantt-today" style="left:${todayPos}%;"></div>
+          <div class="gantt-bar" style="left:${left}%;width:${width}%;"><div class="gantt-fill" style="width:${Math.min(100,b.pct||0)}%;"></div></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function setInboxMode(mode) {
+  APP.inboxMode = mode;
+  document.getElementById('inbRevBtn').className = mode === 'review' ? 'active' : '';
+  document.getElementById('inbArchBtn').className = mode === 'archive' ? 'active' : '';
+  document.getElementById('inbHqBtn').className = mode === 'hq' ? 'active' : '';
+  document.getElementById('inboxReviewView').classList.toggle('hidden', mode !== 'review');
+  document.getElementById('inboxArchiveView').classList.toggle('hidden', mode !== 'archive');
+  document.getElementById('inboxHqView').classList.toggle('hidden', mode !== 'hq');
+  if (mode === 'hq') loadHqBrief();
+}
+
+async function loadManagerInbox() {
+  const data = APP.demoMode ? getDemoInbox() : await apiGet({ api: 'manager_inbox', site: APP.currentSite, date: APP.date });
+  if (!data || !data.ok) return;
+  const role = getPrimaryRole();
+
+  document.getElementById('inboxReviewView').innerHTML = `
+    <div class="card">
+      <div class="card-hdr">
+        <span>${esc(data.currentSiteName || APP.currentSite)} • Status: <span class="pill pill-teal">${esc(data.reportStatus || 'Draft')}</span></span>
+        ${data.pdfUrl ? `<a href="${esc(data.pdfUrl)}" target="_blank" class="qbtn-sm" style="text-decoration:none;">📄 Open V27 PDF ↗</a>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${['SITE_MANAGER','GM'].includes(role) ? `<button type="button" class="qbtn qbtn-teal" onclick="mgrAction('site_manager_check', this)">☑️ Site Manager Check</button>` : ''}
+        ${role === 'GM' ? `<button type="button" class="qbtn qbtn-green" onclick="mgrAction('approve_entire_report', this)">✅ HQ Final Approve</button>` : ''}
+        ${['SITE_MANAGER','GM','QS'].includes(role) ? `<button type="button" class="qbtn qbtn-danger" onclick="mgrReturnReport(this)">↩ Return for Fix</button>` : ''}
+      </div>
+    </div>
+    ${(data.taskCards || []).map(t => `
+      <div class="card">
+        <div class="card-hdr"><span>${esc(t.boqId)} — ${esc(t.desc)}</span><span class="pill ${t.overBoq?'pill-red':'pill-teal'}">${t.pct}%</span></div>
+        <div style="font-size:12.5px;">Today: <b>+${t.todayDone} ${esc(t.unit)}</b> • Rem: <b>${t.remaining} ${esc(t.unit)}</b> • QC: <b>${esc(t.qcStatus)}</b> ${t.qcInspector ? '('+esc(t.qcInspector)+')' : ''}</div>
+        ${t.qcSignOffUrl ? `<div style="margin-top:6px;"><a href="${esc(t.qcSignOffUrl)}" target="_blank" class="pill pill-green" style="text-decoration:none;">📝 View Signed QC Paper ↗</a></div>` : ''}
+      </div>`).join('') || '<div class="card" style="color:#64748b;">No daily tasks submitted yet.</div>'}`;
+
+  const arch = (APP.dashCache && APP.dashCache.reportsArchive) || getDemoDashboard().reportsArchive;
+  document.getElementById('inboxArchiveView').innerHTML = `<div class="card">
+    <div class="card-hdr"><span>📄 Daily Reports PDF Archive</span></div>
+    ${arch.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;">
+      <div><b>${esc(r.reportId)}</b> • ${esc(r.date)} (${esc(r.site || APP.currentSite)})<div style="font-size:11.5px;color:#64748b;">Status: ${esc(r.status)}</div></div>
+      ${r.pdfUrl ? `<a href="${esc(r.pdfUrl)}" target="_blank" class="qbtn-sm" style="text-decoration:none;">Open PDF ↗</a>` : '<span class="pill">Preview Ready</span>'}
+    </div>`).join('')}
+  </div>`;
+}
+
+async function loadHqBrief() {
+  const data = APP.demoMode ? { ok: true, decisions: ['Site A is 3.5% behind schedule — check Fl.2 rebar crew.', '1 Subcontractor claim ($10,687.50) waiting Site Mgr verification.'], totals: { totalCrew: 18, openPrsCount: 2, openPrsUsd: 4200, openSafetyCount: 0 } }
+    : await apiGet({ api: 'hq_brief', date: APP.date });
+  if (!data || !data.ok) return;
+  document.getElementById('inboxHqView').innerHTML = `<div class="card">
+    <div class="card-hdr"><span>🏛️ Executive Morning Brief (${esc(APP.date)})</span></div>
+    ${(data.decisions || []).map(d => `<div style="padding:8px 10px;background:#f8fafc;border-left:4px solid var(--teal);border-radius:8px;margin-bottom:7px;font-size:13px;">${esc(d)}</div>`).join('')}
+  </div>`;
+}
+
+async function mgrAction(apiName, btnEl) {
+  const res = await safeLockedPost(btnEl, apiName + '_' + APP.currentSite, { api: apiName, site: APP.currentSite, date: APP.date });
+  showToast(res.message || 'Done'); if (res.ok) loadManagerInbox();
+}
+async function mgrReturnReport(btnEl) {
+  const note = prompt('Return note for Site Engineer:', 'Please upload the signed QC paper and verify rebar qty.');
+  if (!note) return;
+  const res = await safeLockedPost(btnEl, 'ret_' + APP.currentSite, { api: 'return_section', site: APP.currentSite, date: APP.date, section: 'Daily Report', note: note });
+  showToast(res.message || 'Returned'); if (res.ok) loadManagerInbox();
+}
+
+/* ============================================================================
+ * 8. HEAD OFFICE QS WORKSPACE
+ * ============================================================================ */
+async function loadQsWorkspace() {
+  const data = APP.demoMode ? getDemoQsWorkspace() : await apiGet({ api: 'qs_workspace', site: APP.currentSite, date: APP.date });
+  if (!data || !data.ok) return;
+  APP.qsCache = data;
+  const k = data.kpis || {};
+  const role = getPrimaryRole();
+
+  document.getElementById('qsKpiRow').innerHTML = `
+    <div class="ekpi e-amber"><div class="ekpi-lbl">Pending PRs</div><div class="ekpi-val">${k.pendingPrCount||0}</div><div class="ekpi-sub">$${Number(k.pendingPrUsd||0).toLocaleString()}</div></div>
+    <div class="ekpi e-green"><div class="ekpi-lbl">Approved PRs</div><div class="ekpi-val">$${Number(k.approvedPrUsd||0).toLocaleString()}</div><div class="ekpi-sub">Committed</div></div>
+    <div class="ekpi e-red"><div class="ekpi-lbl">Over-BOQ Flags</div><div class="ekpi-val">${k.overBoqCount||0}</div><div class="ekpi-sub">Needs QS audit</div></div>
+    <div class="ekpi e-purple"><div class="ekpi-lbl">Subcon Claims</div><div class="ekpi-val">${(data.subconClaims||[]).length}</div><div class="ekpi-sub">Active IPCs</div></div>`;
+
+  document.getElementById('qsPrList').innerHTML = (data.prs || []).map(p => {
+    const closed = /approved|issued|rejected/i.test(p.status);
+    return `<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <b>${esc(p.prId)}</b> • ${esc(p.material)} (${p.qty} ${esc(p.unit)}) — <b>$${Number(p.total).toLocaleString()}</b>
+        <span class="pill ${closed?'pill-green':'pill-amber'}">${esc(p.status)}</span>
+        <div style="font-size:11.5px;color:#64748b;">BOQ: ${esc(p.boqId||'-')} • Final: ${esc(p.finalApprover)} • Stock: ${p.curStock} • ${esc(p.remark||'')}</div>
+      </div>
+      ${!closed ? `<div style="display:flex;gap:6px;">
+        <button type="button" class="qbtn-sm qbtn-teal" onclick="qsPrAction('${esc(p.prId)}','qs_verify',this)">✓ QS Verify</button>
+        ${role === 'GM' ? `<button type="button" class="qbtn-sm qbtn-green" onclick="qsPrAction('${esc(p.prId)}','final_approve',this)">✅ GM Approve</button>` : ''}
+        <button type="button" class="qbtn-sm qbtn-danger" onclick="qsPrAction('${esc(p.prId)}','reject',this)">✕ Reject</button>
+      </div>` : ''}
+    </div>`;
+  }).join('') || '<div style="color:#64748b;font-size:12.5px;">No PRs in queue.</div>';
+
+  document.getElementById('qsBoqAuditBody').innerHTML = (data.boqAudit || []).map(b => `
+    <tr>
+      <td><b>${esc(b.id)}</b> — ${esc(b.desc)}<div style="font-size:11px;color:#64748b;">${esc(b.zone)}</div></td>
+      <td class="r">${b.doneTotal} / ${b.totalQty} ${esc(b.unit)}</td>
+      <td class="c"><b>${b.pct}%</b></td>
+      <td class="r">$${Number(b.budgetUsd).toLocaleString()}</td>
+      <td class="r">$${Number(b.earnedUsd).toLocaleString()}</td>
+      <td class="c"><span class="pill ${b.overBoq?'pill-red':'pill-green'}">${b.overBoq?'⚠️ OVER BOQ':'OK'}</span></td>
+    </tr>`).join('');
+}
+
+async function qsPrAction(prId, action, btnEl) {
+  let note = '';
+  if (action === 'reject') { note = prompt('Reason for rejecting ' + prId + ':', 'Over BOQ allowance'); if (!note) return; }
+  const res = await safeLockedPost(btnEl, 'qs_' + prId + '_' + action, { api: 'qs_pr_action', site: APP.currentSite, date: APP.date, prId: prId, action: action, note: note });
+  showToast(res.message || 'Updated');
+  if (res.ok) { loadQsWorkspace(); if (APP.activeTab === 'hr') loadHrWorkspace(); }
+}
+
+/* ============================================================================
+ * 9. MAIN CONTRACTOR / SUBCONTRACTOR WORKSPACE
+ * ============================================================================ */
+async function loadSubconWorkspace() {
+  const data = APP.demoMode ? getDemoSubconWorkspace() : await apiGet({ api: 'subcon_workspace', site: APP.currentSite, date: APP.date });
+  if (!data || !data.ok) return;
+  APP.subconCache = data;
+  const role = getPrimaryRole();
+
+  document.getElementById('subconCnt').textContent = (data.subcons || []).length;
+  document.getElementById('subconListBody').innerHTML = (data.subcons || []).map(s => `
+    <tr>
+      <td><b>${esc(s.company)}</b><div style="font-size:11px;color:#64748b;">${esc(s.id)}</div></td>
+      <td>${esc(s.trade)}<div style="font-size:11px;color:#64748b;">BOQ: ${esc(s.boqIds)}</div></td>
+      <td class="r"><b>$${Number(s.contractUsd).toLocaleString()}</b></td>
+      <td>${esc(s.contact)}<div style="font-size:11px;color:#64748b;">${esc(s.phone)}</div></td>
+      <td class="c"><span class="pill pill-green">${esc(s.status)}</span></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="c">No subcontractors.</td></tr>';
+
+  document.getElementById('scSubSel').innerHTML = (data.subcons || []).map(s => `<option value="${esc(s.id)}|${esc(s.company)}">${esc(s.id)} — ${esc(s.company)}</option>`).join('');
+
+  document.getElementById('subconClaimsList').innerHTML = (data.claims || []).map(c => {
+    const done = /approved|rejected/i.test(c.status);
+    return `<div style="padding:11px;border:1px solid #e2e8f0;border-radius:11px;margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div><b>${esc(c.claimId)}</b> • ${esc(c.company)} — ${esc(c.milestone)}</div>
+        <span class="pill ${c.status.includes('Approved')?'pill-green':(c.status.includes('Reject')?'pill-red':'pill-amber')}">${esc(c.status)}</span>
+      </div>
+      <div style="font-size:12px;color:#475569;margin:6px 0;">
+        Claimed: <b>${c.claimedPct}%</b> • Site Verified: <b>${c.verifiedPct}%</b> • Gross: <b>$${Number(c.grossUsd).toLocaleString()}</b> • Ret ${c.retentionPct}% → Net Payable: <b style="color:#1d4ed8;">$${Number(c.netUsd).toLocaleString()}</b>
+      </div>
+      <div style="font-size:11.5px;color:#64748b;margin-bottom:7px;">Chain: Site Mgr (${esc(c.siteMgr)}) → QS (${esc(c.qsVerify)}) → Director (${esc(c.director)})</div>
+      ${!done ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${['SITE_MANAGER','GM'].includes(role) ? `<button type="button" class="qbtn-sm qbtn-blue" onclick="verifySubconClaim('${esc(c.claimId)}','SITE_MGR',${c.claimedPct},this)">☑️ Site Mgr Verify %</button>` : ''}
+        ${['QS','GM'].includes(role) ? `<button type="button" class="qbtn-sm qbtn-teal" onclick="verifySubconClaim('${esc(c.claimId)}','QS',${c.verifiedPct},this)">📐 QS Valuation Pass</button>` : ''}
+        ${role === 'GM' ? `<button type="button" class="qbtn-sm qbtn-green" onclick="verifySubconClaim('${esc(c.claimId)}','DIRECTOR',${c.verifiedPct},this)">✅ Director Approve Pay</button>` : ''}
+        <button type="button" class="qbtn-sm qbtn-danger" onclick="verifySubconClaim('${esc(c.claimId)}','REJECT',${c.verifiedPct},this)">✕ Reject</button>
+      </div>` : ''}
+    </div>`;
+  }).join('') || '<div style="color:#64748b;font-size:12.5px;">No subcontractor claims submitted yet.</div>';
+}
+
+async function submitSubconClaim(btnEl) {
+  const sel = (document.getElementById('scSubSel').value || '').split('|');
+  const milestone = document.getElementById('scMilestone').value.trim();
+  const claimedPct = Number(document.getElementById('scPct').value) || 0;
+  const grossUsd = Number(document.getElementById('scGross').value) || 0;
+  const retentionPct = Number(document.getElementById('scRet').value) || 5;
+  const notes = document.getElementById('scNotes').value.trim();
+  if (!sel[0] || !milestone || grossUsd <= 0) { showToast('Fill subcontractor, milestone, and gross amount.'); return; }
+
+  let photoBase64 = '';
+  const fInp = document.getElementById('scPhotoInp');
+  if (fInp.files && fInp.files[0]) photoBase64 = await compressImageFile(fInp.files[0], 1100);
+
+  const res = await safeLockedPost(btnEl, 'sc_claim_' + sel[0], {
+    api: 'subcon_create_claim', site: APP.currentSite, date: APP.date,
+    subconId: sel[0], company: sel[1] || sel[0], milestone: milestone,
+    claimedPct: claimedPct, grossUsd: grossUsd, retentionPct: retentionPct, notes: notes, photoBase64: photoBase64
+  });
+  showToast(res.message || 'Claim submitted');
+  if (res.ok) { document.getElementById('scMilestone').value = ''; document.getElementById('scGross').value = ''; loadSubconWorkspace(); }
+}
+
+async function verifySubconClaim(claimId, step, curPct, btnEl) {
+  let verifiedPct = curPct;
+  if (step === 'SITE_MGR') {
+    const v = prompt('Confirm actual verified field % for ' + claimId + ':', String(curPct));
+    if (v === null) return;
+    verifiedPct = Number(v) || curPct;
+  }
+  const res = await safeLockedPost(btnEl, 'sc_ver_' + claimId + '_' + step, {
+    api: 'subcon_verify_claim', site: APP.currentSite, date: APP.date, claimId: claimId, step: step, verifiedPct: verifiedPct
+  });
+  showToast(res.message || 'Updated');
+  if (res.ok) loadSubconWorkspace();
+}
+
+/* ============================================================================
+ * 10. HR, ACCOUNTANT & PAYROLL WORKSPACE
+ * ============================================================================ */
+async function loadHrWorkspace() {
+  const isSe = getPrimaryRole() === 'SITE_ENGINEER';
+  const data = APP.demoMode
+    ? getDemoHrWorkspace()
+    : (isSe ? { ok: true, payroll: await apiGet({ api: 'payroll_preview', site: APP.currentSite, date: APP.date }), batches: [], workers: [], accountantPrs: [] }
+            : await apiGet({ api: 'hr_workspace', site: APP.currentSite, date: APP.date }));
+  if (!data || !data.ok) return;
+  APP.hrCache = data;
+  const p = data.payroll || {};
+  const t = p.totals || {};
+
+  document.getElementById('payrollPeriodLbl').textContent = `💵 Weekly Payroll (${p.periodStart || ''} → ${p.periodEnd || APP.date})`;
+  document.getElementById('payrollKpiRow').innerHTML = `
+    <div class="ekpi"><div class="ekpi-lbl">Net Payroll (USD)</div><div class="ekpi-val">$${Number(t.totalNetUsd||0).toLocaleString()}</div><div class="ekpi-sub">${t.workersCount||0} workers</div></div>
+    <div class="ekpi e-blue"><div class="ekpi-lbl">Net Payroll (KHR)</div><div class="ekpi-val">៛${Number(t.totalNetKhr||0).toLocaleString()}</div><div class="ekpi-sub">FX ${p.fxRate||4100}</div></div>
+    <div class="ekpi e-amber"><div class="ekpi-lbl">Total Borrow</div><div class="ekpi-val">$${Number(t.totalBorrowUsd||0).toLocaleString()}</div><div class="ekpi-sub">Deducted</div></div>
+    <div class="ekpi e-green"><div class="ekpi-lbl">Total OT</div><div class="ekpi-val">${t.totalOt||0}h</div><div class="ekpi-sub">7-day window</div></div>`;
+
+  document.getElementById('payrollTableBody').innerHTML = (p.rows || []).map((r, i) => `
+    <tr>
+      <td><b>${esc(r.name)}</b><div style="font-size:11px;color:#64748b;">${esc(r.position)}</div></td>
+      <td class="c">${r.days}</td><td class="c">${r.ot}</td>
+      <td class="r">$${Number(r.grossUsd).toFixed(2)}</td><td class="r">$${Number(r.borrowUsd).toFixed(2)}</td>
+      <td class="r"><b>$${Number(r.netUsd).toFixed(2)}</b></td><td class="r">៛${Number(r.netKhr).toLocaleString()}</td>
+      <td class="c"><button type="button" class="qbtn-sm" onclick="openSalarySlip(${i})">Slip</button></td>
+    </tr>`).join('') || '<tr><td colspan="8" class="c" style="padding:16px;color:#64748b;">No payroll records in last 7 days.</td></tr>';
+
+  if (isSe) return;
+
+  document.getElementById('hrBatchList').innerHTML = (data.batches || []).map(b => `
+    <div style="padding:10px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div>
+        <b>${esc(b.payId)}</b> • ${esc(b.period || b.date)} • <b>$${Number(b.totalUsd).toLocaleString()}</b> (៛${Number(b.totalKhr).toLocaleString()})
+        <span class="pill ${b.status==='PAID'?'pill-green':'pill-amber'}">${esc(b.status)}</span>
+        <div style="font-size:11px;color:#64748b;">Mgr: ${esc(b.siteMgr)} • HR: ${esc(b.hrCheck)} • Acc: ${esc(b.accountant)}</div>
+      </div>
+      ${b.status !== 'PAID' ? `<div style="display:flex;gap:5px;">
+        <button type="button" class="qbtn-sm qbtn-blue" onclick="payrollStageAction('${esc(b.payId)}','MGR',this)">Site Mgr ✓</button>
+        <button type="button" class="qbtn-sm qbtn-teal" onclick="payrollStageAction('${esc(b.payId)}','HR',this)">HR Verify ✓</button>
+        <button type="button" class="qbtn-sm qbtn-green" onclick="payrollStageAction('${esc(b.payId)}','PAID',this)">💵 Mark PAID</button>
+      </div>` : ''}
+    </div>`).join('') || '<div style="font-size:12px;color:#64748b;">No payroll batches yet. Click Generate Friday Payroll PDF to create one.</div>';
+
+  document.getElementById('accPrList').innerHTML = (data.accountantPrs || []).map(pr => `
+    <div style="padding:9px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div><b>${esc(pr.prId)}</b> • ${esc(pr.material)} (${pr.qty} ${esc(pr.unit)}) — <b>$${Number(pr.total).toLocaleString()}</b> <span class="pill pill-amber">${esc(pr.status)}</span></div>
+      <div style="display:flex;gap:5px;">
+        <button type="button" class="qbtn-sm qbtn-green" onclick="qsPrAction('${esc(pr.prId)}','final_approve',this)">✅ Approve (&lt;$5k)</button>
+        <button type="button" class="qbtn-sm qbtn-danger" onclick="qsPrAction('${esc(pr.prId)}','reject',this)">✕ Reject</button>
+      </div>
+    </div>`).join('') || '<div style="font-size:12px;color:#64748b;">Zero pending PRs under $5,000.</div>';
+
+  document.getElementById('hrWorkerList').innerHTML = (data.workers || []).map(w => `
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px;">
+      <span><b>${esc(w.id)}</b> • ${esc(w.name)} (${esc(w.position)})</span>
+      <span>$${w.dailyRate||12}/day • OT $${w.otRate||2.5}/h</span>
+    </div>`).join('');
+}
+
+function openSalarySlip(rowIdx) {
+  const r = APP.hrCache && APP.hrCache.payroll && APP.hrCache.payroll.rows && APP.hrCache.payroll.rows[rowIdx];
+  if (!r) return;
+  document.getElementById('slipModalBody').innerHTML = `
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+      <div style="font-size:16px;font-weight:800;">${esc(r.name)}</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px;">${esc(r.position)} • ${esc(APP.currentSite)}</div>
+      <div class="ledger-row"><span>Days Worked:</span><b>${r.days} days</b></div>
+      <div class="ledger-row"><span>Overtime Hours:</span><b>${r.ot} hrs</b></div>
+      <div class="ledger-row"><span>Gross Earnings:</span><b>$${Number(r.grossUsd).toFixed(2)}</b></div>
+      <div class="ledger-row"><span>Cash Borrow Deducted:</span><b style="color:#dc2626;">-$${Number(r.borrowUsd).toFixed(2)}</b></div>
+      <div class="ledger-row" style="color:#1d4ed8;"><span>Net Payable (USD / KHR):</span><b>$${Number(r.netUsd).toFixed(2)} / ៛${Number(r.netKhr).toLocaleString()}</b></div>
+    </div>`;
+  document.getElementById('slipModalOverlay').classList.remove('hidden');
+}
+
+async function addNewWorkerWeb(btnEl) {
+  const name = document.getElementById('nwName').value.trim();
+  if (!name) { showToast('Enter worker name'); return; }
+  const res = await safeLockedPost(btnEl, 'add_worker_' + name, {
+    api: 'hr_add_worker', site: APP.currentSite, name: name,
+    position: document.getElementById('nwPos').value.trim() || 'Worker',
+    phone: document.getElementById('nwPhone').value.trim(),
+    dailyRate: Number(document.getElementById('nwRate').value) || 12,
+    otRate: Number(document.getElementById('nwOt').value) || 2.5,
+    workerType: document.getElementById('nwType').value
+  });
+  showToast(res.message || 'Added');
+  if (res.ok) { document.getElementById('nwName').value = ''; loadHrWorkspace(); }
+}
+async function payrollStageAction(payId, stage, btnEl) {
+  const res = await safeLockedPost(btnEl, 'pay_' + payId + '_' + stage, { api: 'payroll_stage_action', site: APP.currentSite, date: APP.date, payId: payId, stage: stage });
+  showToast(res.message || 'Updated'); if (res.ok) loadHrWorkspace();
+}
+async function triggerPayrollPdf(btnEl) {
+  const res = await safeLockedPost(btnEl, 'gen_pay_pdf', { api: 'generate_payroll_pdf', site: APP.currentSite, date: APP.date });
+  showToast(res.message || 'Done');
+}
+async function triggerClientPdf(btnEl) {
+  const res = await safeLockedPost(btnEl, 'gen_cli_pdf', { api: 'generate_client_pdf', site: APP.currentSite, date: APP.date });
+  showToast(res.message || 'Done');
+}
+
+/* ============================================================================
+ * 11. STOREKEEPER (6-ACTION STOCK + PO TRACKER) & QUALITY/SAFETY TICKETS
+ * ============================================================================ */
+function setStockFilter(f) {
+  APP.stockFilter = f;
+  ['All', 'Low', 'Ok'].forEach(k => document.getElementById('sf' + k).classList.toggle('on', f === k.toLowerCase()));
+  renderStockTable();
+}
+function setStockMode(m) {
+  APP.stockMode = m;
+  ['in', 'return', 'transfer', 'audit', 'po'].forEach(k => document.getElementById('sm-' + k).className = k === m ? 'active-teal' : '');
+  document.getElementById('stkToSiteWrap').classList.toggle('hidden', m !== 'transfer');
+  document.getElementById('stkTargetWrap').classList.toggle('hidden', m === 'transfer' || m === 'audit');
+  document.getElementById('stkPoPriceWrap').classList.toggle('hidden', m !== 'po');
+  const labels = { in: 'Record Stock-In (+)', return: 'Record Site Return (+)', transfer: 'Transfer Stock Out → Site', audit: 'Save Physical Audit Count', po: 'Create Restock PO Request' };
+  document.getElementById('btnStkMove').textContent = labels[m] || 'Submit';
+}
+
+function renderStockTab() {
+  document.getElementById('stkReqCnt').textContent = APP.pendingRequests.length;
+  document.getElementById('stkReqList').innerHTML = APP.pendingRequests.map(r => `
+    <div style="padding:9px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div>
+        <b>${esc(r.prId)}</b> • ${esc(r.material)}: ${r.qty} ${esc(r.unit)} <span class="pill ${r.wouldExceedBoq?'pill-red':'pill-amber'}">${r.wouldExceedBoq?'⚠️ OVER BOQ':esc(r.status)}</span>
+        <div style="font-size:11.5px;color:#64748b;">BOQ: ${esc(r.boqId||'-')} • Site Stock: ${r.curStock} ${esc(r.unit)}</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button type="button" class="qbtn-sm qbtn-teal" onclick="stockCheckAction('${esc(r.prId)}','issue',this)">Issue Stock</button>
+        <button type="button" class="qbtn-sm" onclick="stockCheckAction('${esc(r.prId)}','forward',this)">Forward PO</button>
+      </div>
+    </div>`).join('') || '<div style="font-size:12px;color:#64748b;">No pending material requests.</div>';
+
+  const pos = (APP.dashCache && APP.dashCache.poTracker) || [{ poId: 'PO-1228', material: 'Cement', qty: 500, unit: 'bags', status: 'Approved — Waiting Delivery' }];
+  document.getElementById('poTrackCnt').textContent = pos.length;
+  document.getElementById('poTrackerList').innerHTML = pos.map(p => `
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px;">
+      <span><b>${esc(p.poId || p.prId)}</b> • ${esc(p.material)} (${p.qty} ${esc(p.unit||'')})</span>
+      <span class="pill pill-blue">${esc(p.status)}</span>
+    </div>`).join('');
+
+  renderStockTable();
+}
+
+function renderStockTable() {
+  const q = (document.getElementById('stkSearch').value || '').toLowerCase();
+  const rows = APP.stock.filter(m => {
+    const low = Number(m.daysLeft) <= 2;
+    if (APP.stockFilter === 'low' && !low) return false;
+    if (APP.stockFilter === 'ok' && low) return false;
+    if (q && !m.material.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('stockTableBody').innerHTML = rows.map(m => {
+    const low = Number(m.daysLeft) <= 2;
+    return `<tr><td><b>${esc(m.material)}</b></td><td class="r">${m.stockQty} ${esc(m.unit)}</td><td class="c">${m.daysLeft||'-'}d</td><td class="c"><span class="pill ${low?'pill-red':'pill-green'}">${low?'LOW':'OK'}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="c" style="color:#64748b;">No matching stock.</td></tr>';
+}
+
+async function stockCheckAction(prId, act, btnEl) {
+  const res = await safeLockedPost(btnEl, 'stk_' + prId + '_' + act, { api: 'stock_check_action', site: APP.currentSite, date: APP.date, prId: prId, action: act });
+  showToast(res.message || 'Done');
+  if (res.ok && !APP.demoMode) boot(APP.currentSite);
+  if (res.ok && APP.demoMode) renderStockTab();
+}
+
+async function submitStockMovement(btnEl) {
+  const mat = document.getElementById('stkMat').value;
+  const qty = Number(document.getElementById('stkQty').value);
+  if (!mat || isNaN(qty) || qty < 0) { showToast('Enter valid quantity'); return; }
+  const target = APP.stockMode === 'transfer' ? document.getElementById('stkToSite').value : document.getElementById('stkTarget').value.trim();
+  let photoBase64 = '';
+  const f = document.getElementById('stkSlipInp').files[0];
+  if (f) photoBase64 = await compressImageFile(f, 1100);
+
+  const res = await safeLockedPost(btnEl, 'stk_move_' + APP.stockMode + '_' + mat, {
+    api: 'stock_movement_v9', site: APP.currentSite, date: APP.date, mode: APP.stockMode,
+    material: mat, qty: qty, target: target, remark: document.getElementById('stkRemark').value.trim(),
+    unitPrice: Number(document.getElementById('stkPoPrice').value) || 0, photoBase64: photoBase64
+  });
+  showToast(res.message || 'Saved');
+  if (res.ok) {
+    if (res.stock) APP.stock = res.stock;
+    document.getElementById('stkQty').value = '';
+    renderStockTab();
+  }
+}
+
+function setTicketKind(k) {
+  APP.ticketKind = k;
+  document.getElementById('tktDefBtn').className = k === 'defect' ? 'active-amber' : '';
+  document.getElementById('tktSafeBtn').className = k === 'safety' ? 'active' : '';
+  document.getElementById('btnSaveTkt').textContent = k === 'defect' ? 'Open 3-Day QC Defect Ticket' : '🚨 Issue Safety Stop-Work Alert';
+}
+async function saveTicketWeb(btnEl) {
+  const detail = document.getElementById('tktDetail').value.trim();
+  if (!detail) { showToast('Describe the defect or safety hazard'); return; }
+  let photoBase64 = '';
+  const f = document.getElementById('tktPhotoInp').files[0];
+  if (f) photoBase64 = await compressImageFile(f, 1100);
+  const res = await safeLockedPost(btnEl, 'save_tkt_' + APP.ticketKind, {
+    api: 'save_ticket', site: APP.currentSite, date: APP.date, kind: APP.ticketKind,
+    boqId: document.getElementById('tktBoq').value, team: document.getElementById('tktTeam').value,
+    detail: detail, photoBase64: photoBase64
+  });
+  showToast(res.message || 'Ticket opened');
+  if (res.ok) {
+    if (res.openTickets) APP.openTickets = res.openTickets;
+    document.getElementById('tktDetail').value = '';
+    renderTicketsTab();
+  }
+}
+async function closeTicketWeb(id, kind, btnEl) {
+  const res = await safeLockedPost(btnEl, 'cls_tkt_' + id, { api: 'close_ticket', site: APP.currentSite, date: APP.date, id: id, kind: kind });
+  showToast(res.message || 'Closed');
+  if (res.ok) { if (res.openTickets) APP.openTickets = res.openTickets; renderTicketsTab(); }
+}
+function renderTicketsTab() {
+  document.getElementById('openTktCnt').textContent = APP.openTickets.length;
+  document.getElementById('openTicketList').innerHTML = APP.openTickets.map(t => `
+    <div style="padding:10px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div><b>${esc(t.id)}</b> <span class="pill ${t.kind==='safety'?'pill-red':'pill-amber'}">${esc((t.kind||'defect').toUpperCase())}</span>
+        <div style="font-size:12.5px;margin-top:3px;">${esc(t.detail || t.issue || '')}</div>
+      </div>
+      <button type="button" class="qbtn-sm qbtn-green" onclick="closeTicketWeb('${esc(t.id)}','${esc(t.kind||'defect')}',this)">✓ Close</button>
+    </div>`).join('') || '<div style="font-size:12.5px;color:#64748b;">Zero open QC/Safety tickets.</div>';
+}
+
+/* ============================================================================
+ * 12. FULL 6-ROLE OFFLINE DEMO ENGINE (TEST EVERYTHING BEFORE DEPLOYING!)
+ * ============================================================================ */
+const DEMO_DB = {
+  prs: [
+    { prId: 'MR-1229-1', date: '2026-12-29', site: 'Site A', material: 'Cement', qty: 120, unit: 'bags', unitPrice: 6.5, total: 780, finalApprover: 'ACCOUNTANT', status: 'Pending QS', boqId: 'BOQ-A1', curStock: 300, remark: 'Fl.2 column pour' },
+    { prId: 'PO-1229-2', date: '2026-12-29', site: 'Site A', material: 'Rebar D16', qty: 8, unit: 'tons', unitPrice: 820, total: 6560, finalApprover: 'GM', status: 'Waiting GM Approve', boqId: 'BOQ-A2', curStock: 4.5, remark: 'Bulk steel restock' }
+  ],
+  subcons: [
+    { id: 'SUB-01', site: 'Site A', company: 'Kampuchea Rebar Works Co.', trade: 'Rebar & Formwork', contractUsd: 45000, contact: 'Mr. Sophea', phone: '012-888-101', boqIds: 'BOQ-A2', status: 'ACTIVE' },
+    { id: 'SUB-02', site: 'Site A', company: 'Mekong MEP Engineering', trade: 'Electrical & Plumbing', contractUsd: 68000, contact: 'Mr. Rithy', phone: '017-555-202', boqIds: 'BOQ-A3', status: 'ACTIVE' }
+  ],
+  claims: [
+    { claimId: 'CLM-001', date: '2026-12-29', site: 'Site A', subconId: 'SUB-01', company: 'Kampuchea Rebar Works Co.', milestone: 'Fl.2 Column & Beam Rebar IPC #2', claimedPct: 80, verifiedPct: 75, grossUsd: 11250, retentionPct: 5, netUsd: 10687.5, siteMgr: 'Pending', qsVerify: 'Pending', director: 'Pending', status: 'Waiting Site Mgr' }
+  ],
+  batches: [
+    { payId: 'PAY-W52', date: '2026-12-27', site: 'Site A', period: 'Dec 21 – Dec 27', totalUsd: 1420, totalKhr: 5822000, siteMgr: 'Vireak (Mgr)', hrCheck: 'Pending', accountant: 'Pending', status: 'Waiting HR' }
+  ]
+};
+
+function startDemoMode() {
+  APP.demoMode = true;
+  document.getElementById('demoRoleWrap').classList.remove('hidden');
+  hydrateApp({
+    company: 'DACMEP Construction Co., Ltd.',
+    date: new Date().toISOString().slice(0, 10),
+    usdToKhrRate: 4100, currentSite: 'Site A', gpsStatus: 'Not checked in',
+    user: { id: 'DEMO-1', name: 'Sokha Dara', roles: ['SITE_ENGINEER'], isManager: false, lockedSite: 'Site A' },
+    sites: [{ code: 'Site A', name: 'Site A — Borey' }, { code: 'Site B', name: 'Site B — Condo' }],
+    boqItems: [
+      { id: 'BOQ-A1', desc: 'Column Concrete C30', zone: 'Block B — Fl.2', unit: 'm3', totalQty: 60, prevDone: 42, todayDone: 0, remaining: 18, pct: 70, unitRate: 145, planStart: '2026-12-10', planEnd: '2026-12-31', materials: [{ material: 'Cement', unit: 'bags' }] },
+      { id: 'BOQ-A2', desc: 'Column & Beam Rebar D16', zone: 'Block B — Fl.2', unit: 'kg', totalQty: 4000, prevDone: 3200, todayDone: 0, remaining: 800, pct: 80, unitRate: 1.25, planStart: '2026-12-08', planEnd: '2026-12-30', materials: [{ material: 'Rebar D16', unit: 'tons' }] },
+      { id: 'BOQ-A3', desc: 'Solid Brick Wall 100mm', zone: 'Block B — Fl.1', unit: 'm2', totalQty: 320, prevDone: 210, todayDone: 0, remaining: 110, pct: 65.6, unitRate: 18, planStart: '2026-12-12', planEnd: '2027-01-05', materials: [{ material: 'Solid Brick', unit: 'pcs' }] }
+    ],
+    workers: [
+      { id: 'W-001', name: 'Sokha Meas', position: 'Concrete', dailyRate: 12, otRate: 2.5 },
+      { id: 'W-002', name: 'Dara Keo', position: 'Rebar', dailyRate: 14, otRate: 3.0 },
+      { id: 'W-003', name: 'Vanna Chan', position: 'Masonry', dailyRate: 15, otRate: 3.0 }
+    ],
+    stock: [
+      { material: 'Cement', unit: 'bags', stockQty: 180, daysLeft: 1.8 },
+      { material: 'Solid Brick', unit: 'pcs', stockQty: 2500, daysLeft: 2.5 },
+      { material: 'Rebar D16', unit: 'tons', stockQty: 4.5, daysLeft: 3.2 }
+    ],
+    pendingRequests: DEMO_DB.prs.filter(p => !/approved|rejected/i.test(p.status)),
+    openTickets: [{ id: 'DEF-101', kind: 'defect', detail: 'Minor honeycombing on Column C4 Fl.2 (3-day SLA)' }]
+  });
+  showToast('🧪 Full 6-Role Demo Active! Use the Role switcher at the top.');
+}
+
+function switchDemoRole(role) {
+  const names = { SITE_ENGINEER: 'Sokha Dara (Site Eng)', STOREKEEPER: 'Bora Kim (Storekeeper)', SITE_MANAGER: 'Vireak Heng (Site Mgr)', QS: 'Sreymom Chhay (HQ QS)', HR: 'Nita Phan (HR & Acc)', GM: 'Director Chan (GM)' };
+  APP.user.name = names[role] || role;
+  APP.user.roles = [role];
+  APP.user.isManager = role !== 'SITE_ENGINEER';
+  APP.user.lockedSite = role === 'SITE_ENGINEER' ? 'Site A' : '';
+  document.getElementById('userSub').textContent = APP.user.name + ' • ' + APP.currentSite;
+  document.getElementById('sbUserName').textContent = APP.user.name;
+  document.getElementById('sbUserRole').textContent = role;
+  applyRoleLayout();
+  showToast('Switched view → ' + APP.user.name);
+}
+
+function handleDemoPost(p) {
+  if (p.api === 'staff_gps_checkin') return { ok: true, gpsStatus: 'On-Site ✓ (38m)', message: '📍 GPS Check-In verified (38m inside Site A)!' };
+  if (p.api === 'create_material_request') {
+    const id = 'MR-' + String(Date.now()).slice(-4);
+    const pr = { prId: id, date: APP.date, site: APP.currentSite, material: p.material, qty: p.qty, unit: p.unit, total: p.qty * 10, finalApprover: (p.qty * 10 >= 5000 ? 'GM' : 'ACCOUNTANT'), status: 'Waiting Stock Check', boqId: p.boqId, curStock: 180, remark: p.remark };
+    DEMO_DB.prs.unshift(pr); APP.pendingRequests.unshift(pr);
+    return { ok: true, prId: id, message: '📦 Request ' + id + ' sent (Anti-Spam Locked)!' };
+  }
+  if (p.api === 'submit_tasks_bundle') return { ok: true, reportAlert: { reportId: 'RPT-1229', status: 'Waiting Site Mgr' }, message: '✅ Daily report submitted & PDF sent to Site Manager!' };
+  if (p.api === 'qs_pr_action') {
+    const pr = DEMO_DB.prs.find(x => x.prId === p.prId);
+    if (pr) pr.status = p.action === 'qs_verify' ? ('Waiting ' + pr.finalApprover + ' Approve') : (p.action === 'final_approve' ? 'Approved' : 'Rejected');
+    return { ok: true, message: '✅ ' + p.prId + ' → ' + (pr ? pr.status : 'Updated') };
+  }
+  if (p.api === 'subcon_create_claim') {
+    const net = Math.round(p.grossUsd * (1 - p.retentionPct / 100) * 100) / 100;
+    const id = 'CLM-' + String(Date.now()).slice(-3);
+    DEMO_DB.claims.unshift({ claimId: id, date: APP.date, site: APP.currentSite, subconId: p.subconId, company: p.company, milestone: p.milestone, claimedPct: p.claimedPct, verifiedPct: p.claimedPct, grossUsd: p.grossUsd, retentionPct: p.retentionPct, netUsd: net, siteMgr: 'Pending', qsVerify: 'Pending', director: 'Pending', status: 'Waiting Site Mgr' });
+    return { ok: true, message: '✅ Subcontractor Claim ' + id + ' ($' + net.toLocaleString() + ' net) created!' };
+  }
+  if (p.api === 'subcon_verify_claim') {
+    const c = DEMO_DB.claims.find(x => x.claimId === p.claimId);
+    if (c) {
+      c.verifiedPct = p.verifiedPct;
+      if (p.step === 'SITE_MGR') { c.siteMgr = 'Verified'; c.status = 'Waiting QS Audit'; }
+      else if (p.step === 'QS') { c.qsVerify = 'Audited'; c.status = 'Waiting Director Approve'; }
+      else if (p.step === 'DIRECTOR') { c.director = 'Approved'; c.status = 'Approved for Payment'; }
+      else c.status = 'Rejected';
     }
+    return { ok: true, message: '✅ ' + p.claimId + ' updated → ' + (c ? c.status : 'Done') };
+  }
+  if (p.api === 'hr_add_worker') {
+    const id = 'W-00' + (APP.workers.length + 1);
+    APP.workers.push({ id: id, name: p.name, position: p.position, dailyRate: p.dailyRate, otRate: p.otRate });
+    return { ok: true, message: '✅ Added worker ' + id + ' (' + p.name + ')' };
+  }
+  if (p.api === 'payroll_stage_action') {
+    const b = DEMO_DB.batches.find(x => x.payId === p.payId);
+    if (b) {
+      if (p.stage === 'MGR') { b.siteMgr = 'Approved'; b.status = 'Waiting HR'; }
+      else if (p.stage === 'HR') { b.hrCheck = 'Verified'; b.status = 'Waiting Accountant'; }
+      else { b.accountant = 'Paid'; b.status = 'PAID'; }
+    }
+    return { ok: true, message: '✅ Payroll ' + p.payId + ' → ' + (b ? b.status : 'Done') };
+  }
+  if (p.api === 'stock_check_action') {
+    APP.pendingRequests = APP.pendingRequests.filter(x => x.prId !== p.prId);
+    return { ok: true, message: '✅ ' + p.prId + ' processed (' + p.action + ')' };
+  }
+  if (p.api === 'stock_movement_v9') {
+    const m = APP.stock.find(x => x.material === p.material);
+    if (m && p.mode !== 'po') m.stockQty = p.mode === 'audit' ? p.qty : (p.mode === 'transfer' ? Math.max(0, m.stockQty - p.qty) : m.stockQty + p.qty);
+    return { ok: true, stock: APP.stock, message: '✅ Stock movement (' + p.mode.toUpperCase() + ') recorded!' };
+  }
+  if (p.api === 'save_ticket') {
+    APP.openTickets.unshift({ id: (p.kind === 'safety' ? 'SAF-' : 'DEF-') + String(Date.now()).slice(-3), kind: p.kind, detail: p.detail });
+    return { ok: true, openTickets: APP.openTickets, message: '🚨 Ticket opened!' };
+  }
+  if (p.api === 'close_ticket') {
+    APP.openTickets = APP.openTickets.filter(t => t.id !== p.id);
+    return { ok: true, openTickets: APP.openTickets, message: '✅ Ticket ' + p.id + ' closed!' };
+  }
+  return { ok: true, message: '✅ Action completed (Demo Mode)' };
+}
 
-    navBtns.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-    document.getElementById("roleSelect").addEventListener("change", (e) => {
-      applyRole(e.target.value);
-      notify("Switched view to " + ROLE_CONFIG[e.target.value].label);
-    });
-    document.getElementById("gpsBtn").addEventListener("click", function () {
-      this.classList.add("checked");
-      this.textContent = "Checked In (Site A)";
-      notify("GPS Check-In recorded for Site A");
-    });
+function getDemoDashboard() {
+  return {
+    ok: true,
+    kpis: { actualPct: 73.5, planPct: 77, spi: 0.95, cpi: 1.04, bacUsd: 19460, pvUsd: 14984, evUsd: 14303, acUsd: 13750, overBoqCount: 0, crewPresent: 18, crewTotal: 20, attendancePct: 90, otTotal: 6, stockValueUsd: 5420, prPendingCount: DEMO_DB.prs.length, prPendingUsd: 7340, openTicketsCount: APP.openTickets.length, gpsStatus: APP.gpsStatus },
+    sCurve: [{ label: 'W1', plan: 18, actual: 16 }, { label: 'W2', plan: 40, actual: 38 }, { label: 'W3', plan: 62, actual: 59 }, { label: 'W4', plan: 77, actual: 73.5 }],
+    costByCategory: [{ category: 'Concrete', usd: 8700 }, { category: 'Rebar', usd: 5000 }, { category: 'Masonry', usd: 5760 }, { category: 'MEP/Misc', usd: 2100 }],
+    divisions: [{ name: 'Block B — Fl.2 (Structure)', pct: 75 }, { name: 'Block B — Fl.1 (Masonry)', pct: 66 }],
+    teamProductivity: [{ team: 'Concrete', tasks: 1, pct: 70 }, { team: 'Rebar', tasks: 1, pct: 80 }, { team: 'Masonry', tasks: 1, pct: 66 }],
+    overview: [{ code: 'Site A', location: 'Preah Sihanouk', light: 'amber', label: '73.5% • Waiting Review' }, { code: 'Site B', location: 'Siem Reap', light: 'green', label: '64.0% • Approved ✓' }],
+    reportsArchive: [{ reportId: 'RPT-1228', date: '2026-12-28', site: 'Site A', status: 'Approved', pdfUrl: '' }, { reportId: 'RPT-1227', date: '2026-12-27', site: 'Site A', status: 'Approved', pdfUrl: '' }],
+    recentPhotos: [], poTracker: [{ poId: 'PO-1229-2', material: 'Rebar D16', qty: 8, unit: 'tons', status: 'Waiting GM Approve' }]
+  };
+}
+function getDemoInbox() {
+  return {
+    ok: true, currentSiteName: 'Site A — Borey', reportStatus: (APP.reportAlert && APP.reportAlert.status) || 'Waiting Site Mgr', pdfUrl: '',
+    taskCards: APP.tasks.map(t => {
+      const b = getBoqById(t.boqId), td = Number(t.todayQty) || 0, done = b.prevDone + td;
+      return { boqId: b.id, desc: b.desc, unit: b.unit, todayDone: td, remaining: Math.round((b.totalQty - done) * 100) / 100, pct: b.totalQty ? Math.min(100, Math.round((done / b.totalQty) * 100)) : 0, overBoq: done > b.totalQty, qcStatus: t.qcStatus, qcInspector: t.qcInspector, qcSignOffUrl: t.qcSignOffUrl };
+    })
+  };
+}
+function getDemoQsWorkspace() {
+  return {
+    ok: true,
+    kpis: { pendingPrCount: DEMO_DB.prs.filter(p => !/approved|rejected/i.test(p.status)).length, pendingPrUsd: 7340, approvedPrUsd: 14200, overBoqCount: 0 },
+    prs: DEMO_DB.prs,
+    boqAudit: APP.boqItems.map(b => ({ id: b.id, zone: b.zone, desc: b.desc, unit: b.unit, totalQty: b.totalQty, doneTotal: b.prevDone + (b.todayDone || 0), pct: b.pct, budgetUsd: Math.round(b.totalQty * (b.unitRate || 0)), earnedUsd: Math.round((b.prevDone + (b.todayDone || 0)) * (b.unitRate || 0)), overBoq: false })),
+    subconClaims: DEMO_DB.claims
+  };
+}
+function getDemoSubconWorkspace() { return { ok: true, subcons: DEMO_DB.subcons, claims: DEMO_DB.claims }; }
+function getDemoHrWorkspace() {
+  return {
+    ok: true,
+    payroll: {
+      periodStart: '2026-12-23', periodEnd: APP.date, fxRate: 4100,
+      totals: { workersCount: APP.workers.length, totalNetUsd: 248, totalNetKhr: 1016800, totalBorrowUsd: 20, totalOt: 6 },
+      rows: [
+        { name: 'Sokha Meas', position: 'Concrete', days: 6, ot: 2, grossUsd: 77, borrowUsd: 10, netUsd: 67, netKhr: 274700 },
+        { name: 'Dara Keo', position: 'Rebar', days: 6, ot: 4, grossUsd: 96, borrowUsd: 0, netUsd: 96, netKhr: 393600 },
+        { name: 'Vanna Chan', position: 'Masonry', days: 6, ot: 0, grossUsd: 95, borrowUsd: 10, netUsd: 85, netKhr: 348500 }
+      ]
+    },
+    workers: APP.workers, batches: DEMO_DB.batches,
+    accountantPrs: DEMO_DB.prs.filter(p => !/approved|rejected/i.test(p.status) && p.finalApprover === 'ACCOUNTANT')
+  };
+}
 
-    applyRole("SITE_ENGINEER");
-  </script>
+startClock();
+boot();
+</script>
 </body>
 </html>

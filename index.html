@@ -315,12 +315,14 @@
         <span id="syncPill" class="h-pill">⚡ Syncing...</span>
         <span id="demoRoleWrap" class="hidden">
           <select id="demoRoleSel" class="site-select" onchange="switchDemoRole(this.value)">
-            <option value="SITE_ENGINEER">👷 Role: Site Engineer (Isolated 3-Card)</option>
-            <option value="STOREKEEPER">🧱 Role: Storekeeper (6-Flow Stock)</option>
-            <option value="SITE_MANAGER">📋 Role: Site Manager (Review &amp; QC)</option>
-            <option value="QS">📐 Role: Head Office QS (Audit &amp; PRs)</option>
-            <option value="HR">💵 Role: HR &amp; Accountant (Payroll)</option>
-            <option value="GM">🏛️ Role: Project Director / GM (All 6+)</option>
+            <option value="SITE_ENGINEER">👷 1. Site Engineer (Site A)</option>
+            <option value="STOREKEEPER">🧱 2. Storekeeper (Site A)</option>
+            <option value="QC_SAFETY">🛡️ 3. QC &amp; Safety (Site A)</option>
+            <option value="SITE_MANAGER">📋 4. Site Manager (Site A)</option>
+            <option value="QS">📐 5. QS &amp; Procurement (ALL)</option>
+            <option value="HR">💵 6. HR &amp; Accountant (ALL)</option>
+            <option value="PM">📊 7. Project Manager (ALL)</option>
+            <option value="GM">🏛️ 8. Project Director / GM (ALL)</option>
           </select>
         </span>
         <button id="bugBtn" type="button" class="h-pill h-bug" onclick="openBugModal()">🐛 QA Log (0)</button>
@@ -873,10 +875,12 @@ function compressImageFile(file, maxW) {
  * ============================================================================ */
 function getPrimaryRole() {
   const roles = (APP.user.roles || []).map(r => String(r).toUpperCase());
-  if (roles.includes('GM') || roles.includes('PM') || roles.includes('ALL')) return 'GM';
+  if (roles.includes('GM') || roles.includes('ALL')) return 'GM';
+  if (roles.includes('PM')) return 'PM';
   if (roles.includes('QS') || roles.includes('PROCUREMENT')) return 'QS';
   if (roles.includes('HR') || roles.includes('ACCOUNTANT')) return 'HR';
   if (roles.includes('SITE_MANAGER')) return 'SITE_MANAGER';
+  if (roles.includes('QC') || roles.includes('SAFETY') || roles.includes('QC_SAFETY')) return 'QC_SAFETY';
   if (roles.includes('STOREKEEPER') || roles.includes('STOCK')) return 'STOREKEEPER';
   return 'SITE_ENGINEER';
 }
@@ -884,9 +888,11 @@ function getPrimaryRole() {
 const ROLE_TABS = {
   SITE_ENGINEER: [], // Uses isolated 3-card hub (no clutter!)
   STOREKEEPER: ['stock', 'tkt'],
-  SITE_MANAGER: ['inbox', 'eng', 'tkt', 'subcon', 'gantt'],
-  QS: ['qs', 'subcon', 'gantt', 'inbox'],
-  HR: ['hr', 'inbox'],
+  QC_SAFETY: ['tkt', 'eng', 'dash'],
+  SITE_MANAGER: ['inbox', 'eng', 'tkt', 'stock', 'hr', 'subcon', 'gantt'],
+  QS: ['qs', 'stock', 'subcon', 'gantt', 'dash'],
+  HR: ['hr', 'dash'],
+  PM: ['dash', 'gantt', 'inbox', 'qs', 'subcon', 'hr', 'eng', 'stock', 'tkt'],
   GM: ['dash', 'gantt', 'inbox', 'qs', 'subcon', 'hr', 'eng', 'stock', 'tkt']
 };
 

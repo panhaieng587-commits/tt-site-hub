@@ -214,7 +214,10 @@
     <label class="lbl">Username (from Google Sheet Roles tab)</label>
     <input id="loginUser" class="inp" placeholder="e.g. sokha.eng / gm.admin" autocomplete="username" />
     <label class="lbl">Password</label>
-    <input id="loginPass" type="password" class="inp" placeholder="Enter password" autocomplete="current-password" />
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input id="loginPass" type="password" class="inp" placeholder="Enter password" autocomplete="current-password" style="flex:1;" />
+      <button type="button" class="qbtn-sm" style="white-space:nowrap;" onclick="const p=document.getElementById('loginPass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide';">Show</button>
+    </div>
     <div id="loginErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:8px;"></div>
     <button id="btnWebLogin" type="button" class="btn-primary btn-teal" style="margin-top:12px;" onclick="submitWebLogin()">Sign In (Live Server)</button>
     <button type="button" class="qbtn" style="width:100%;margin-top:8px;padding:10px;" onclick="startDemoMode()">🧪 Launch Full 6-Role Demo Mode (Test Everything Now)</button>
@@ -315,14 +318,12 @@
         <span id="syncPill" class="h-pill">⚡ Syncing...</span>
         <span id="demoRoleWrap" class="hidden">
           <select id="demoRoleSel" class="site-select" onchange="switchDemoRole(this.value)">
-            <option value="SITE_ENGINEER">👷 1. Site Engineer (Site A)</option>
-            <option value="STOREKEEPER">🧱 2. Storekeeper (Site A)</option>
-            <option value="QC_SAFETY">🛡️ 3. QC &amp; Safety (Site A)</option>
-            <option value="SITE_MANAGER">📋 4. Site Manager (Site A)</option>
-            <option value="QS">📐 5. QS &amp; Procurement (ALL)</option>
-            <option value="HR">💵 6. HR &amp; Accountant (ALL)</option>
-            <option value="PM">📊 7. Project Manager (ALL)</option>
-            <option value="GM">🏛️ 8. Project Director / GM (ALL)</option>
+            <option value="SITE_ENGINEER">👷 Role: Site Engineer (Isolated 3-Card)</option>
+            <option value="STOREKEEPER">🧱 Role: Storekeeper (6-Flow Stock)</option>
+            <option value="SITE_MANAGER">📋 Role: Site Manager (Review &amp; QC)</option>
+            <option value="QS">📐 Role: Head Office QS (Audit &amp; PRs)</option>
+            <option value="HR">💵 Role: HR &amp; Accountant (Payroll)</option>
+            <option value="GM">🏛️ Role: Project Director / GM (All 6+)</option>
           </select>
         </span>
         <button id="bugBtn" type="button" class="h-pill h-bug" onclick="openBugModal()">🐛 QA Log (0)</button>
@@ -618,10 +619,10 @@
         </div>
 
         <div class="card">
-          <div class="card-hdr"><span>🔄 6-Action Stock Movement &amp; Restock PO</span></div>
+          <div class="card-hdr"><span>🔄 6-Action Stock Movement &amp; Restock PO</span><button type="button" class="qbtn-sm" onclick="loadStockFlowHistory()">📜 View History</button></div>
           <div class="seg">
             <button id="sm-in" type="button" class="active-teal" onclick="setStockMode('in')">In (+)</button>
-            <button id="sm-return" type="button" onclick="setStockMode('return')">Return (+)</button>
+            <button id="sm-return" type="button" onclick="setStockMode('return')">Return (-)</button>
             <button id="sm-transfer" type="button" onclick="setStockMode('transfer')">Transfer</button>
             <button id="sm-audit" type="button" onclick="setStockMode('audit')">Audit (±)</button>
             <button id="sm-po" type="button" onclick="setStockMode('po')">Restock PO</button>
@@ -643,7 +644,7 @@
           <label class="lbl">Remark / Delivery Note #</label>
           <input id="stkRemark" class="inp" placeholder="DN-1225 / Deliver before 08:00" />
           <label class="lbl">Delivery Slip Photo (optional)</label>
-          <input id="stkSlipInp" type="file" accept="image/*" capture="environment" class="inp" />
+          <input id="stkSlipInp" type="file" accept="image/*" multiple capture="environment" class="inp" />
           <button id="btnStkMove" type="button" class="btn-primary btn-teal" style="margin-top:10px;" onclick="submitStockMovement(this)">Record Stock-In (+)</button>
         </div>
       </section>
@@ -665,7 +666,7 @@
           <label class="lbl">Defect / Hazard Description</label>
           <textarea id="tktDetail" class="inp" rows="2" placeholder="Describe honeycomb, crack, missing PPE, or scaffold hazard..."></textarea>
           <label class="lbl">Camera Proof (optional)</label>
-          <input id="tktPhotoInp" type="file" accept="image/*" capture="environment" class="inp" />
+          <input id="tktPhotoInp" type="file" accept="image/*" multiple capture="environment" class="inp" />
           <button id="btnSaveTkt" type="button" class="btn-primary btn-danger" style="margin-top:10px;" onclick="saveTicketWeb(this)">Open 3-Day QC Defect Ticket</button>
         </div>
         <div class="card">
@@ -875,12 +876,10 @@ function compressImageFile(file, maxW) {
  * ============================================================================ */
 function getPrimaryRole() {
   const roles = (APP.user.roles || []).map(r => String(r).toUpperCase());
-  if (roles.includes('GM') || roles.includes('ALL')) return 'GM';
-  if (roles.includes('PM')) return 'PM';
+  if (roles.includes('GM') || roles.includes('PM') || roles.includes('ALL')) return 'GM';
   if (roles.includes('QS') || roles.includes('PROCUREMENT')) return 'QS';
   if (roles.includes('HR') || roles.includes('ACCOUNTANT')) return 'HR';
   if (roles.includes('SITE_MANAGER')) return 'SITE_MANAGER';
-  if (roles.includes('QC') || roles.includes('SAFETY') || roles.includes('QC_SAFETY')) return 'QC_SAFETY';
   if (roles.includes('STOREKEEPER') || roles.includes('STOCK')) return 'STOREKEEPER';
   return 'SITE_ENGINEER';
 }
@@ -888,11 +887,9 @@ function getPrimaryRole() {
 const ROLE_TABS = {
   SITE_ENGINEER: [], // Uses isolated 3-card hub (no clutter!)
   STOREKEEPER: ['stock', 'tkt'],
-  QC_SAFETY: ['tkt', 'eng', 'dash'],
-  SITE_MANAGER: ['inbox', 'eng', 'tkt', 'stock', 'hr', 'subcon', 'gantt'],
-  QS: ['qs', 'stock', 'subcon', 'gantt', 'dash'],
-  HR: ['hr', 'dash'],
-  PM: ['dash', 'gantt', 'inbox', 'qs', 'subcon', 'hr', 'eng', 'stock', 'tkt'],
+  SITE_MANAGER: ['inbox', 'eng', 'tkt', 'subcon', 'gantt'],
+  QS: ['qs', 'subcon', 'gantt', 'inbox'],
+  HR: ['hr', 'inbox'],
   GM: ['dash', 'gantt', 'inbox', 'qs', 'subcon', 'hr', 'eng', 'stock', 'tkt']
 };
 
@@ -1863,7 +1860,7 @@ function setStockMode(m) {
   document.getElementById('stkToSiteWrap').classList.toggle('hidden', m !== 'transfer');
   document.getElementById('stkTargetWrap').classList.toggle('hidden', m === 'transfer' || m === 'audit');
   document.getElementById('stkPoPriceWrap').classList.toggle('hidden', m !== 'po');
-  const labels = { in: 'Record Stock-In (+)', return: 'Record Site Return (+)', transfer: 'Transfer Stock Out → Site', audit: 'Save Physical Audit Count', po: 'Create Restock PO Request' };
+  const labels = { in: 'Record Stock-In (+)', return: 'Return to Shop (-)', transfer: 'Transfer Stock Out → Site', audit: 'Save Physical Audit Count', po: 'Create Restock PO Request' };
   document.getElementById('btnStkMove').textContent = labels[m] || 'Submit';
 }
 
